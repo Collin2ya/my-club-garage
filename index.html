@@ -3494,8 +3494,8 @@ body {
       pxg: { src: 'images/logos/pxg.svg', theme: 'light' },
       bridgestone: { src: 'images/logos/bridgestone.png', theme: 'light' },
       nike: { src: 'images/logos/nike.svg', theme: 'light' },
-      miura: { src: 'images/logos/miura.png', theme: 'dark' },
-      baldo: { src: 'images/logos/baldo.png', theme: 'dark' },
+      miura: { src: 'images/logos/miura.jpg', theme: 'light' },
+      baldo: { src: 'images/logos/baldo.jpg', theme: 'light' },
       zodia: { src: 'images/logos/zodia.jpg', theme: 'light' },
       makino: { src: 'images/logos/makino.jpg', theme: 'light' },
       mirai: { src: 'images/logos/mirai.jpg', theme: 'light' },
@@ -3511,7 +3511,14 @@ body {
       vice: { src: 'images/logos/vice.jpg', theme: 'light' },
       kakaovx: { src: 'images/logos/kakaovx.jpg', theme: 'light' },
       fujikura: { src: 'images/logos/fujikura.jpg', theme: 'light' },
-      ustmamiya: { src: 'images/logos/ustmamiya.jpg', theme: 'light' }
+      ustmamiya: { src: 'images/logos/ustmamiya.jpg', theme: 'light' },
+      yamaha: { src: 'images/logos/yamaha.jpg', theme: 'light' },
+      xxio: { src: 'images/logos/xxio.jpg', theme: 'light' },
+      prgr: { src: 'images/logos/prgr.jpg', theme: 'light' },
+      touredge: { src: 'images/logos/touredge.jpg', theme: 'light' },
+      honma: { src: 'images/logos/honma.jpg', theme: 'dark' },
+      onoff: { src: 'images/logos/onoff.jpg', theme: 'light' },
+      miuragiken: { src: 'images/logos/miuragiken.jpg', theme: 'light' }
     };
 
     const realKey = realLogos[key] ? key
@@ -3535,6 +3542,14 @@ body {
       : key.includes('zodia') ? 'zodia'
       : key.includes('makino') ? 'makino'
       : (key.includes('mirai') || key.includes('미라이')) ? 'mirai'
+      : (key.includes('yamaha') || key.includes('야마하')) ? 'yamaha'
+      : (key.includes('xxio') || key.includes('젝시오')) ? 'xxio'
+      : (key.includes('prgr') || key.includes('프로기아')) ? 'prgr'
+      : (key.includes('touredge') || key.includes('tour edge') || key.includes('투어엣지')) ? 'touredge'
+      : (key.includes('honma') || key.includes('혼마')) ? 'honma'
+      : (key.includes('onoff') || key.includes('오노프')) ? 'onoff'
+      : (key.includes('giken') || key.includes('기켄') || key === 'mg') ? 'miuragiken'
+      : (key.includes('miura') || key.includes('미우라')) ? 'miura'
       : key.includes('shinagawa') ? 'shinagawa'
       : (key.includes('bettinardi') || key.includes('betti')) ? 'bettinardi'
       : key.includes('srixon') ? 'srixon'
@@ -3737,8 +3752,9 @@ body {
         if (c.length) pills.push(c.length);
       } else if (c.cat === 'WG') {
         if (c.loft) pills.push(c.loft);
-        if (c.bounce) pills.push(c.bounce);
-        if (c.grind) pills.push(c.grind);
+        if (c.bounce && c.grind) pills.push(`${String(c.bounce).replace(/°/g, '')}${c.grind}`);
+        else if (c.bounce) pills.push(c.bounce);
+        else if (c.grind) pills.push(c.grind);
         if (c.length) pills.push(c.length);
         if (c.lie) pills.push(`라이 ${c.lie}`);
       } else if (c.cat === 'PT') {
@@ -4173,7 +4189,7 @@ body {
   }
 
   const DR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG', 'Bridgestone', 'Yamaha', 'XXIO', 'Mizuno', 'Honma', 'PRGR', 'ONOFF', 'Tour Edge'];
-  const IR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG', 'Mizuno', 'Bridgestone', 'PRGR', 'Miura', 'Baldo', 'Zodia', 'Nike', 'Makino', 'Mirai', 'Shinagawa', 'Fujimoto', 'Golden Ratio', 'Sakamoto', 'Buchi'];
+  const IR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG', 'Mizuno', 'Bridgestone', 'PRGR', 'Miura', 'Miura Giken', 'Baldo', 'Zodia', 'Nike', 'Makino', 'Mirai', 'Shinagawa', 'Fujimoto', 'Golden Ratio', 'Sakamoto', 'Buchi'];
   const IR_NUMS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'PW'];
   const IR_EXTRAS = ['G', 'A', 'S', '50', '56'];
   const IR_LENGTHS = Array.from({ length: 13 }, (_, i) => {
@@ -4352,7 +4368,16 @@ body {
     { brand: 'PRGR', model: 'PRGR 01 Iron (2020)', year: '2020' },
     { brand: 'PRGR', model: 'PRGR 02 Iron (2020)', year: '2020' },
     { brand: 'PRGR', model: 'PRGR 05 Iron (2021)', year: '2021' },
-    { brand: 'PRGR', model: 'SUPER egg Iron', year: '2024-2026' }
+    { brand: 'PRGR', model: 'SUPER egg Iron', year: '2024-2026' },
+    // Miura Giken (MG)
+    { brand: 'Miura Giken', model: 'TC-102', year: '2025' },
+    { brand: 'Miura Giken', model: 'CB-302', year: '2023' },
+    { brand: 'Miura Giken', model: 'KM-700', year: '2022' },
+    { brand: 'Miura Giken', model: 'TC-101', year: '2020' },
+    { brand: 'Miura Giken', model: 'MC-502', year: '2022' },
+    { brand: 'Miura Giken', model: 'TB-Zero', year: '2019' },
+    { brand: 'Miura Giken', model: 'PI-401', year: '2021' },
+    { brand: 'Miura Giken', model: 'MB-101', year: '2019' }
   ];
   const DR_LOFTS = ['8°', '8.5°', '9°', '9.5°', '10°', '10.5°', '11°', '11.5°'];
   const DR_LENGTHS = ['44.5"', '44.75"', '45.0"', '45.25"', '45.5"', '45.75"', '46.0"'];
@@ -6986,7 +7011,8 @@ body {
     } else if (c.cat === 'WG') {
       if (c.loft) parts.push(c.loft);
       else if (c.spec) parts.push(c.spec);
-      if (c.bounce || c.grind) parts.push(`${c.bounce || ''}${c.grind || ''}`);
+      if (c.bounce && c.grind) parts.push(`${String(c.bounce).replace(/°/g, '')}${c.grind}`);
+      else if (c.bounce || c.grind) parts.push(`${c.bounce || ''}${c.grind || ''}`);
       if (c.length) parts.push(c.length);
       if (c.sw) parts.push(c.sw);
     } else if (c.cat === 'PT') {

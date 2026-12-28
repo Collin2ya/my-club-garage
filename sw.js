@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mcg-pwa-v10';
+const CACHE_NAME = 'mcg-pwa-v11';
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./README.md",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -14,23 +15,28 @@ const ASSETS = [
   "./images/bag-serape.jpg",
   "./images/bag-slasher.jpg",
   "./images/driver-header.jpg",
-  "./images/mcg-logo.jpg",
+  "./images/logos/baldo.jpg",
   "./images/logos/baldo.png",
   "./images/logos/bettinardi.jpg",
   "./images/logos/bridgestone.png",
   "./images/logos/callaway.svg",
   "./images/logos/cobra.svg",
   "./images/logos/fujikura.jpg",
+  "./images/logos/honma.jpg",
   "./images/logos/kakaovx.jpg",
   "./images/logos/labgolf.jpg",
   "./images/logos/makino.jpg",
   "./images/logos/mirai.jpg",
   "./images/logos/mitsubishi.svg",
+  "./images/logos/miura.jpg",
   "./images/logos/miura.png",
+  "./images/logos/miuragiken.jpg",
   "./images/logos/mizuno.jpg",
   "./images/logos/nike.svg",
   "./images/logos/odyssey.jpg",
+  "./images/logos/onoff.jpg",
   "./images/logos/ping.jpg",
+  "./images/logos/prgr.jpg",
   "./images/logos/pxg.svg",
   "./images/logos/scottycameron.jpg",
   "./images/logos/shinagawa.jpg",
@@ -38,10 +44,14 @@ const ASSETS = [
   "./images/logos/taylormade.svg",
   "./images/logos/titleist.svg",
   "./images/logos/toulon.jpg",
+  "./images/logos/touredge.jpg",
   "./images/logos/ustmamiya.jpg",
   "./images/logos/vice.jpg",
   "./images/logos/vokey.jpg",
-  "./images/logos/zodia.jpg"
+  "./images/logos/xxio.jpg",
+  "./images/logos/yamaha.jpg",
+  "./images/logos/zodia.jpg",
+  "./images/mcg-logo.jpg"
 ];
 
 self.addEventListener('install', (event) => {
