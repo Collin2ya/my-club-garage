@@ -3253,10 +3253,14 @@ body {
       toulon: { src: 'images/logos/toulon.jpg', theme: 'light' },
       labgolf: { src: 'images/logos/labgolf.jpg', theme: 'light' },
       vice: { src: 'images/logos/vice.jpg', theme: 'light' },
-      kakaovx: { src: 'images/logos/kakaovx.jpg', theme: 'light' }
+      kakaovx: { src: 'images/logos/kakaovx.jpg', theme: 'light' },
+      fujikura: { src: 'images/logos/fujikura.jpg', theme: 'light' },
+      ustmamiya: { src: 'images/logos/ustmamiya.jpg', theme: 'light' }
     };
 
     const realKey = realLogos[key] ? key
+      : (key.includes('fujikura') || key.includes('후지쿠라') || key.includes('ventus') || key.includes('벤투스') || key.includes('speeder') || key.includes('스피더') ? 'fujikura'
+      : (key.includes('mamiya') || key.includes('마미야') || key.includes('ust') || key.includes('attas') || key.includes('아타스') || key.includes('lin-q') || key.includes('linq') ? 'ustmamiya'
       : (key.includes('mitsubishi') || key.includes('미츠비시') || key.includes('tensei') || key.includes('텐세이') ? 'mitsubishi'
       : (key.includes('vokey') || key.includes('보키') ? 'vokey'
       : (key.includes('scotty') || key.includes('스카티') || key.includes('cameron') ? 'scottycameron'
@@ -3282,7 +3286,7 @@ body {
       : key.includes('ping') ? 'ping'
       : key.includes('pxg') ? 'pxg'
       : key.includes('nike') ? 'nike'
-      : null)))))))));
+      : null)))))))))));
 
     if (realKey) {
       const rl = realLogos[realKey];

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mcg-pwa-v5';
+const CACHE_NAME = 'mcg-pwa-v6';
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const ASSETS = [
   "./images/logos/bridgestone.png",
   "./images/logos/callaway.svg",
   "./images/logos/cobra.svg",
+  "./images/logos/fujikura.jpg",
   "./images/logos/kakaovx.jpg",
   "./images/logos/labgolf.jpg",
   "./images/logos/makino.jpg",
@@ -37,6 +38,7 @@ const ASSETS = [
   "./images/logos/taylormade.svg",
   "./images/logos/titleist.svg",
   "./images/logos/toulon.jpg",
+  "./images/logos/ustmamiya.jpg",
   "./images/logos/vice.jpg",
   "./images/logos/vokey.jpg",
   "./images/logos/zodia.jpg"
