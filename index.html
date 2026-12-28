@@ -3197,9 +3197,26 @@ body {
 
     wrap.innerHTML = CATS.map(cat => {
       const list = bagClubs.filter(c => c.cat === cat.id);
+      if (cat.id === 'IR' && list.length > 1) {
+        const minIronIdx = c => {
+          const picked = getPickedIronTokens(bag, c);
+          if (!picked.length) return 999;
+          return Math.min(...picked.map(t => {
+            const idx = IRON_ORDER.indexOf(t);
+            return idx === -1 ? 999 : idx;
+          }));
+        };
+        list.sort((a, b) => minIronIdx(a) - minIronIdx(b));
+      }
       const isBallCat = (cat.id === 'BL');
       const totalBalls = isBallCat ? list.reduce((s, c) => s + (Math.max(0, Number(c.ballQty) || 0)), 0) : 0;
-      const sum = list.reduce((s, c) => s + (Math.max(1, Number(c.count) || 1)), 0);
+      const sum = list.reduce((s, c) => {
+        if (c.cat === 'IR') {
+          const picked = getPickedIronTokens(bag, c);
+          if (picked.length) return s + picked.length;
+        }
+        return s + Math.max(1, Number(c.count) || 1);
+      }, 0);
       const countBadge = isBallCat ? `${totalBalls} BALLS` : `${sum} CLUB${sum === 1 ? '' : 'S'}`;
       return `
         <div class="slot-group">
@@ -4147,8 +4164,8 @@ body {
       : '사진 없음';
   }
 
-  const DR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG'];
-  const IR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG', 'Mizuno', 'Bridgestone', 'Miura', 'Baldo', 'Zodia', 'Nike', 'Makino', 'Mirai', 'Shinagawa', 'Fujimoto', 'Golden Ratio', 'Sakamoto', 'Buchi'];
+  const DR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG', 'Bridgestone', 'Yamaha', 'XXIO', 'Mizuno', 'Honma', 'PRGR', 'ONOFF', 'Tour Edge'];
+  const IR_BRANDS = ['Titleist', 'Taylormade', 'Callaway', 'Ping', 'Cobra', 'Srixon', 'PXG', 'Mizuno', 'Bridgestone', 'PRGR', 'Miura', 'Baldo', 'Zodia', 'Nike', 'Makino', 'Mirai', 'Shinagawa', 'Fujimoto', 'Golden Ratio', 'Sakamoto', 'Buchi'];
   const IR_NUMS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'PW'];
   const IR_EXTRAS = ['G', 'A', 'S', '50', '56'];
   const IR_LENGTHS = Array.from({ length: 13 }, (_, i) => {
@@ -4316,7 +4333,18 @@ body {
     { brand: 'Buchi', model: 'MT-203 WS', year: 'Forged' },
     { brand: 'Buchi', model: 'VS200', year: 'Forged' },
     { brand: 'Buchi', model: 'VS200+', year: 'Forged' },
-    { brand: 'Buchi', model: 'VS501', year: 'Forged' }
+    { brand: 'Buchi', model: 'VS501', year: 'Forged' },
+    // PRGR
+    { brand: 'PRGR', model: 'PRGR 00 Iron', year: '2021-2023' },
+    { brand: 'PRGR', model: 'PRGR 01 Iron', year: '2023' },
+    { brand: 'PRGR', model: 'PRGR 02 Iron', year: '2023' },
+    { brand: 'PRGR', model: 'PRGR 03 Iron', year: '2022' },
+    { brand: 'PRGR', model: 'PRGR 04 Iron', year: '2024' },
+    { brand: 'PRGR', model: 'PRGR 05 Iron', year: '2023' },
+    { brand: 'PRGR', model: 'PRGR 01 Iron (2020)', year: '2020' },
+    { brand: 'PRGR', model: 'PRGR 02 Iron (2020)', year: '2020' },
+    { brand: 'PRGR', model: 'PRGR 05 Iron (2021)', year: '2021' },
+    { brand: 'PRGR', model: 'SUPER egg Iron', year: '2024-2026' }
   ];
   const DR_LOFTS = ['8°', '8.5°', '9°', '9.5°', '10°', '10.5°', '11°', '11.5°'];
   const DR_LENGTHS = ['44.5"', '44.75"', '45.0"', '45.25"', '45.5"', '45.75"', '46.0"'];
@@ -4394,7 +4422,23 @@ body {
     { brand: 'PXG', model: '0311 Black Ops', year: '2024' },
     { brand: 'PXG', model: '0311 GEN6', year: '2023' },
     { brand: 'PXG', model: '0311 GEN5', year: '2022' },
-    { brand: 'PXG', model: '0211', year: '2021' }
+    { brand: 'PXG', model: '0211', year: '2021' },
+    // PRGR
+    { brand: 'PRGR', model: 'RS UT', year: '2026' },
+    { brand: 'PRGR', model: '26 RS DUO UT', year: '2026' },
+    { brand: 'PRGR', model: 'SUPER egg UT', year: '2026' },
+    { brand: 'PRGR', model: 'RS SPEED UT', year: '2025' },
+    { brand: 'PRGR', model: '25 RS X UT', year: '2025' },
+    { brand: 'PRGR', model: '25 LS UT', year: '2025' },
+    { brand: 'PRGR', model: 'CRYSTAL egg UT', year: '2025' },
+    { brand: 'PRGR', model: 'RS UT', year: '2024' },
+    { brand: 'PRGR', model: 'SUPER egg UT', year: '2024' },
+    { brand: 'PRGR', model: 'LS UT', year: '2023' },
+    { brand: 'PRGR', model: 'RS JUST UT', year: '2023' },
+    { brand: 'PRGR', model: 'RS UT', year: '2022' },
+    { brand: 'PRGR', model: 'Carrys Q', year: '2021' },
+    { brand: 'PRGR', model: 'LS UT', year: '2021' },
+    { brand: 'PRGR', model: 'RS UT', year: '2020' }
   ];
 
   // Recent 5-6 year driver model catalog (2020–2026)
@@ -4531,7 +4575,135 @@ body {
     { brand: 'PXG', model: 'Lightning Tour', year: '2025' },
     { brand: 'PXG', model: 'Lightning Tour Mid', year: '2025' },
     { brand: 'PXG', model: 'Lightning Max 10K+', year: '2025' },
-    { brand: 'PXG', model: 'Lightning Max Lite', year: '2025' }
+    { brand: 'PXG', model: 'Lightning Max Lite', year: '2025' },
+    // Bridgestone (2020–2026)
+    { brand: 'Bridgestone', model: 'B-Limited BX★★TOUR', year: '2026' },
+    { brand: 'Bridgestone', model: 'B-Limited BX TOUR MAX', year: '2026' },
+    { brand: 'Bridgestone', model: 'BX1LS', year: '2025' },
+    { brand: 'Bridgestone', model: 'BX1ST', year: '2025' },
+    { brand: 'Bridgestone', model: 'BX2HT', year: '2025' },
+    { brand: 'Bridgestone', model: 'B-Limited BX1★TOUR', year: '2025' },
+    { brand: 'Bridgestone', model: 'B3MAX', year: '2024' },
+    { brand: 'Bridgestone', model: 'B3MAX D', year: '2024' },
+    { brand: 'Bridgestone', model: 'B1ST', year: '2023' },
+    { brand: 'Bridgestone', model: 'B2HT', year: '2023' },
+    { brand: 'Bridgestone', model: 'B-Limited B1LS', year: '2023' },
+    { brand: 'Bridgestone', model: 'B3 SD', year: '2022' },
+    { brand: 'Bridgestone', model: 'B3 DD', year: '2022' },
+    { brand: 'Bridgestone', model: 'B-Limited 415', year: '2022' },
+    { brand: 'Bridgestone', model: 'B1', year: '2021' },
+    { brand: 'Bridgestone', model: 'B2', year: '2021' },
+    { brand: 'Bridgestone', model: 'TOUR B X', year: '2020' },
+    // Yamaha (2020–2026)
+    { brand: 'Yamaha', model: 'RMX DD-1', year: '2026' },
+    { brand: 'Yamaha', model: 'RMX DD-2', year: '2026' },
+    { brand: 'Yamaha', model: 'INPRES DRIVESTAR TYPE/D', year: '2025' },
+    { brand: 'Yamaha', model: 'INPRES DRIVESTAR TYPE/S', year: '2025' },
+    { brand: 'Yamaha', model: 'RMX VD/M', year: '2024' },
+    { brand: 'Yamaha', model: 'RMX VD/R', year: '2024' },
+    { brand: 'Yamaha', model: 'RMX VD/X', year: '2024' },
+    { brand: 'Yamaha', model: 'INPRES DRIVESTAR', year: '2023' },
+    { brand: 'Yamaha', model: 'RMX VD59', year: '2022' },
+    { brand: 'Yamaha', model: 'RMX VD', year: '2022' },
+    { brand: 'Yamaha', model: 'inpres UD+2', year: '2021' },
+    { brand: 'Yamaha', model: 'RMX 120', year: '2020' },
+    { brand: 'Yamaha', model: 'RMX 220', year: '2020' },
+    // XXIO (2020–2026)
+    { brand: 'XXIO', model: 'XXIO 14', year: '2026' },
+    { brand: 'XXIO', model: 'XXIO 14 PLUS', year: '2026' },
+    { brand: 'XXIO', model: 'XXIO 14 LADIES', year: '2026' },
+    { brand: 'XXIO', model: 'XXIO PRIME ROYAL EDITION', year: '2025' },
+    { brand: 'XXIO', model: 'XXIO 13', year: '2024' },
+    { brand: 'XXIO', model: 'XXIO 13 LADIES', year: '2024' },
+    { brand: 'XXIO', model: 'XXIO X (3rd Gen)', year: '2024' },
+    { brand: 'XXIO', model: 'XXIO Prime 12', year: '2022' },
+    { brand: 'XXIO', model: 'XXIO 12', year: '2022' },
+    { brand: 'XXIO', model: 'XXIO 12 LADIES', year: '2022' },
+    { brand: 'XXIO', model: 'XXIO X (2nd Gen)', year: '2022' },
+    { brand: 'XXIO', model: 'XXIO Prime 11', year: '2021' },
+    { brand: 'XXIO', model: 'XXIO 11 (Eleven)', year: '2020' },
+    { brand: 'XXIO', model: 'XXIO X-eks', year: '2020' },
+    // Mizuno (2020–2026)
+    { brand: 'Mizuno', model: 'JPX ONE', year: '2026' },
+    { brand: 'Mizuno', model: 'JPX ONE MAX', year: '2026' },
+    { brand: 'Mizuno', model: 'JPX ONE Select', year: '2026' },
+    { brand: 'Mizuno', model: 'ST-MAX 230', year: '2024' },
+    { brand: 'Mizuno', model: 'ST-G 440', year: '2023' },
+    { brand: 'Mizuno', model: 'ST-Z 230', year: '2023' },
+    { brand: 'Mizuno', model: 'ST-X 230', year: '2023' },
+    { brand: 'Mizuno', model: 'ST-X PLTNM 230', year: '2023' },
+    { brand: 'Mizuno', model: 'ST-Z 220', year: '2022' },
+    { brand: 'Mizuno', model: 'ST-X 220', year: '2022' },
+    { brand: 'Mizuno', model: 'ST-G 220', year: '2022' },
+    { brand: 'Mizuno', model: 'ST-Z', year: '2021' },
+    { brand: 'Mizuno', model: 'ST-X', year: '2021' },
+    { brand: 'Mizuno', model: 'ST-G', year: '2021' },
+    { brand: 'Mizuno', model: 'ST200', year: '2020' },
+    { brand: 'Mizuno', model: 'ST200G', year: '2020' },
+    { brand: 'Mizuno', model: 'ST200X', year: '2020' },
+    // Honma (2020–2026)
+    { brand: 'Honma', model: 'BERES 10', year: '2026' },
+    { brand: 'Honma', model: 'TW777', year: '2026' },
+    { brand: 'Honma', model: 'TW777 Max', year: '2026' },
+    { brand: 'Honma', model: 'TW777 360 Ti', year: '2026' },
+    { brand: 'Honma', model: 'BeZEAL4', year: '2026' },
+    { brand: 'Honma', model: 'TW767', year: '2024' },
+    { brand: 'Honma', model: 'TW767 LS', year: '2024' },
+    { brand: 'Honma', model: 'TW767 MAX', year: '2024' },
+    { brand: 'Honma', model: 'BERES 09', year: '2024' },
+    { brand: 'Honma', model: 'BERES NX', year: '2023' },
+    { brand: 'Honma', model: 'TW757 Type-D', year: '2022' },
+    { brand: 'Honma', model: 'TW757 Type-S', year: '2022' },
+    { brand: 'Honma', model: 'T//World GS', year: '2020' },
+    // PRGR (2020–2026)
+    { brand: 'PRGR', model: 'RS', year: '2026' },
+    { brand: 'PRGR', model: 'RS F', year: '2026' },
+    { brand: 'PRGR', model: 'RS MAX', year: '2026' },
+    { brand: 'PRGR', model: '26 RS DUO', year: '2026' },
+    { brand: 'PRGR', model: 'SUPER egg HEXA', year: '2026' },
+    { brand: 'PRGR', model: 'RS SPEED', year: '2025' },
+    { brand: 'PRGR', model: 'RS X MAX', year: '2025' },
+    { brand: 'PRGR', model: '25 LS', year: '2025' },
+    { brand: 'PRGR', model: 'CRYSTAL egg', year: '2025' },
+    { brand: 'PRGR', model: 'RS X', year: '2024' },
+    { brand: 'PRGR', model: 'RS F', year: '2024' },
+    { brand: 'PRGR', model: 'RS MAX', year: '2024' },
+    { brand: 'PRGR', model: 'SUPER egg', year: '2024' },
+    { brand: 'PRGR', model: 'LS', year: '2023' },
+    { brand: 'PRGR', model: 'RS JUST', year: '2022' },
+    { brand: 'PRGR', model: 'RS F (JUST)', year: '2022' },
+    { brand: 'PRGR', model: 'RS D (JUST)', year: '2022' },
+    { brand: 'PRGR', model: 'LS', year: '2021' },
+    { brand: 'PRGR', model: 'RS5', year: '2020' },
+    { brand: 'PRGR', model: 'RS5 F', year: '2020' },
+    { brand: 'PRGR', model: 'RS5 +', year: '2020' },
+    // ONOFF (2020–2026)
+    { brand: 'ONOFF', model: 'XCBT KURO', year: '2026' },
+    { brand: 'ONOFF', model: 'XCBT AKA', year: '2026' },
+    { brand: 'ONOFF', model: 'KURO', year: '2024' },
+    { brand: 'ONOFF', model: 'AKA', year: '2024' },
+    { brand: 'ONOFF', model: 'LABOSPEC PLUS', year: '2022' },
+    { brand: 'ONOFF', model: 'KURO', year: '2022' },
+    { brand: 'ONOFF', model: 'AKA', year: '2022' },
+    { brand: 'ONOFF', model: 'LABOSPEC RD5900-C', year: '2020' },
+    { brand: 'ONOFF', model: 'KURO', year: '2020' },
+    { brand: 'ONOFF', model: 'AKA', year: '2020' },
+    // Tour Edge (2020–2026)
+    { brand: 'Tour Edge', model: 'Exotics Max', year: '2026' },
+    { brand: 'Tour Edge', model: 'Exotics LS', year: '2026' },
+    { brand: 'Tour Edge', model: 'Exotics Lite', year: '2026' },
+    { brand: 'Tour Edge', model: 'Exotics Mini', year: '2026' },
+    { brand: 'Tour Edge', model: 'Hot Launch Max', year: '2026' },
+    { brand: 'Tour Edge', model: 'Hot Launch Max D', year: '2026' },
+    { brand: 'Tour Edge', model: 'Exotics C725', year: '2024' },
+    { brand: 'Tour Edge', model: 'Exotics E725', year: '2024' },
+    { brand: 'Tour Edge', model: 'Exotics C723', year: '2023' },
+    { brand: 'Tour Edge', model: 'Exotics E723', year: '2023' },
+    { brand: 'Tour Edge', model: 'Exotics C722', year: '2022' },
+    { brand: 'Tour Edge', model: 'Exotics E722', year: '2022' },
+    { brand: 'Tour Edge', model: 'Exotics C721', year: '2021' },
+    { brand: 'Tour Edge', model: 'Exotics EXS 220', year: '2020' },
+    { brand: 'Tour Edge', model: 'Exotics EXS Pro', year: '2020' }
   ];
 
   let modelPickerBrand = 'ALL';
@@ -4915,7 +5087,7 @@ body {
   const WG_LENGTHS = ['34.5"', '34.75"', '35.0"', '35.25"', '35.5"', '35.75"', '36.0"', '36.25"'];
   const WG_LIES = ['62°', '62.5°', '63°', '63.5°', '64°', '64.5°', '65°', '65.5°', '66°'];
   const WG_SW_PRESETS = ['D2', 'D2.5', 'D3', 'D3.5', 'D4', 'D4.5', 'D5', 'D5.5', 'D6', 'D6.5', 'D7', 'D7.5', 'D8'];
-  const WG_BRANDS = ['Vokey', 'Cleveland', 'TaylorMade', 'Callaway', 'PING', 'Mizuno', 'PXG', 'Edel', 'Miura', 'Zodia', 'Shinagawa', 'Makino', 'Baldo', 'Artisan'];
+  const WG_BRANDS = ['Vokey', 'Cleveland', 'TaylorMade', 'Callaway', 'PING', 'Mizuno', 'PXG', 'PRGR', 'Edel', 'Miura', 'Zodia', 'Shinagawa', 'Makino', 'Baldo', 'Artisan'];
   const WG_MODEL_DB = [
     { brand: 'Vokey', model: 'SM10', year: '2024-2026' },
     { brand: 'Vokey', model: 'SM9', year: '2022' },
@@ -4948,7 +5120,12 @@ body {
     { brand: 'Shinagawa', model: 'Grind Wedge', year: 'Forged' },
     { brand: 'Makino', model: 'Custom Wedge', year: 'Forged' },
     { brand: 'Baldo', model: 'Strong Luck Wedge', year: 'Forged' },
-    { brand: 'Artisan', model: 'MT Wedge', year: 'Custom' }
+    { brand: 'Artisan', model: 'MT Wedge', year: 'Custom' },
+    // PRGR
+    { brand: 'PRGR', model: 'PRGR 0 Tour Wedge', year: '2023' },
+    { brand: 'PRGR', model: 'PRGR 0 Wedge', year: '2023' },
+    { brand: 'PRGR', model: 'PRGR 0 Wedge (2020)', year: '2020' },
+    { brand: 'PRGR', model: 'RS Wedge', year: '2020' }
   ];
   let selectedWedgeLoft = '';
   let wedgeLoftCustomMode = false;
