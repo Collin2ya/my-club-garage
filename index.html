@@ -719,6 +719,29 @@ body {
   color: var(--accent);
   flex-shrink: 0;
 }
+#ironBagPickCubes .cube-btn {
+  min-height: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: "Barlow Condensed", Pretendard, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease, box-shadow 120ms ease, transform 90ms ease;
+}
+#ironBagPickCubes .cube-btn:active {
+  transform: scale(0.95);
+}
+#ironBagPickCubes .cube-btn.on {
+  border: 1.5px solid var(--accent);
+  background: rgba(44, 227, 154, 0.18);
+  color: var(--accent);
+  font-weight: 800;
+  box-shadow: 0 0 0 1px rgba(44, 227, 154, 0.30), 0 0 12px rgba(44, 227, 154, 0.18);
+}
 .model-row:hover, .model-row:active {
   border-color: var(--accent-line);
   background: var(--panel-hi);
@@ -2735,6 +2758,28 @@ body {
   </div>
 </div>
 
+<!-- Iron Set Bag Pick Modal (Combo Sets / Partial Set Equip) -->
+<div class="backdrop" id="ironBagPickModal" style="z-index:240">
+  <div class="sheet" style="max-width:420px">
+    <div class="sheet-head">
+      <div class="sheet-title" id="ironBagPickTitle">아이언 구성 선택</div>
+      <button class="sheet-close" data-close="ironBagPickModal">✕</button>
+    </div>
+    <div class="sheet-body" style="padding:14px 16px 18px">
+      <div id="ironBagPickSub" style="font-size:12.5px;color:var(--muted);margin-bottom:12px">이 백에 넣을 번호만 선택하세요 (다른 브랜드와 콤보 세트로 섞을 수 있어요)</div>
+      <div class="cube-grid" id="ironBagPickCubes" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span id="ironBagPickSummary" style="font-size:13px;font-weight:800;color:var(--accent)"></span>
+        <button type="button" class="equip-btn" id="btnIronBagPickAll">전체 선택</button>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="btn" data-close="ironBagPickModal">취소</button>
+      <button type="button" class="btn primary" id="btnIronBagPickSave">장착하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- WITB / Category Share Card Modal -->
 <div class="backdrop" id="witbShareModal">
   <div class="sheet">
@@ -2964,8 +3009,67 @@ body {
     const ids = new Set(bag.clubIds || []);
     return state.clubs.filter(c => ids.has(c.id));
   }
+  const IRON_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'PW', 'G', 'A', 'S', '50', '56'];
+  function getIronTokensFromClub(c) {
+    if (!c || c.cat !== 'IR') return [];
+    const seen = new Set();
+    if (c.specSheet && typeof c.specSheet === 'object') {
+      Object.keys(c.specSheet).forEach(k => {
+        const tok = String(k).trim().toUpperCase().replace(/^P$/, 'PW');
+        if (tok) seen.add(tok);
+      });
+    }
+    if (!seen.size && c.spec) {
+      const s = String(c.spec).toUpperCase().replace(/#/g, '').replace(/I\b/g, '');
+      const parts = s.split(/[,/]+/).map(x => x.trim()).filter(Boolean);
+      parts.forEach(part => {
+        const rm = part.match(/^(\d+|PW|P|G|A|S)\s*[-~]\s*(\d+|PW|P|G|A|S)$/);
+        if (rm) {
+          const a = rm[1] === 'P' ? 'PW' : rm[1];
+          const b = rm[2] === 'P' ? 'PW' : rm[2];
+          const ia = IRON_ORDER.indexOf(a);
+          const ib = IRON_ORDER.indexOf(b);
+          if (ia !== -1 && ib !== -1 && ia <= ib) {
+            for (let i = ia; i <= ib; i++) seen.add(IRON_ORDER[i]);
+            return;
+          }
+        }
+        const tok = part === 'P' ? 'PW' : part;
+        if (IRON_ORDER.includes(tok)) seen.add(tok);
+      });
+    }
+    return Array.from(seen).sort((a, b) => {
+      const ia = IRON_ORDER.indexOf(a), ib = IRON_ORDER.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b);
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+  }
+  function formatIronTokenRange(tokens) {
+    if (!tokens || !tokens.length) return '';
+    return [...tokens]
+      .sort((a, b) => IRON_ORDER.indexOf(a) - IRON_ORDER.indexOf(b))
+      .map(t => (/^\d$/.test(t) ? `${t}i` : t))
+      .join(' · ');
+  }
+  function getPickedIronTokens(bag, c) {
+    const owned = getIronTokensFromClub(c);
+    if (!owned.length) return [];
+    const saved = bag && bag.ironPick && Array.isArray(bag.ironPick[c.id]) ? bag.ironPick[c.id] : null;
+    if (!saved || !saved.length) return owned;
+    const filtered = owned.filter(t => saved.includes(t));
+    return filtered.length ? filtered : owned;
+  }
   function getClubCount(bag) {
-    return getBagClubs(bag).reduce((sum, c) => sum + ((c.cat === 'SH' || c.cat === 'BL') ? 0 : Math.max(1, Number(c.count) || 1)), 0);
+    return getBagClubs(bag).reduce((sum, c) => {
+      if (c.cat === 'SH' || c.cat === 'BL') return sum;
+      if (c.cat === 'IR') {
+        const picked = getPickedIronTokens(bag, c);
+        if (picked.length) return sum + picked.length;
+      }
+      return sum + Math.max(1, Number(c.count) || 1);
+    }, 0);
   }
   function getBagValue(bag) {
     return getBagClubs(bag).reduce((sum, c) => sum + (Number(c.price) || 0), 0);
@@ -3591,9 +3695,16 @@ body {
       if (c.length) pills.push(c.length);
       if (c.sw) pills.push(c.sw);
     } else {
-      if (c.spec && !(c.cat === 'WG' && c.loft)) pills.push(c.spec);
-      if (c.cat === 'PT' && c.ptZeroTorque) pills.push('ZT');
-      if (c.count && Number(c.count) > 1) pills.push(`${c.count}개`);
+      const irPicked = (c.cat === 'IR' && inWitbView && activeBag) ? getPickedIronTokens(activeBag, c) : [];
+      const irOwned = c.cat === 'IR' ? getIronTokensFromClub(c) : [];
+      if (c.cat === 'IR' && inWitbView && irPicked.length) {
+        pills.push(formatIronTokenRange(irPicked));
+        pills.push(`${irPicked.length}개${irOwned.length && irPicked.length < irOwned.length ? ` / ${irOwned.length}` : ''}`);
+      } else {
+        if (c.spec && !(c.cat === 'WG' && c.loft)) pills.push(c.spec);
+        if (c.cat === 'PT' && c.ptZeroTorque) pills.push('ZT');
+        if (c.count && Number(c.count) > 1) pills.push(`${c.count}개`);
+      }
       if (c.cat === 'IR') {
         if (c.loft && c.lie) pills.push(`#7 ${c.loft}/${c.lie}`);
         else if (c.loft) pills.push(`#7 ${c.loft}`);
@@ -3658,6 +3769,7 @@ body {
             <div class="bag-tags">${bagTags}</div>
             ${inWitbView ? (activeBag ? `
               <div style="display:flex;gap:6px;flex-shrink:0">
+                ${c.cat === 'IR' && getIronTokensFromClub(c).length > 1 ? `<button type="button" class="equip-btn" data-iron-pick="${esc(c.id)}">구성</button>` : ''}
                 <button type="button" class="equip-btn" data-swap-club="${esc(c.id)}" data-swap-cat="${esc(c.cat)}">바꾸기</button>
                 <button type="button" class="equip-btn on" data-toggle-club="${esc(c.id)}">빼기</button>
               </div>
@@ -3866,8 +3978,15 @@ body {
   function bindGearCardEvents(wrap, activeBag) {
     wrap.querySelectorAll('[data-club]').forEach(card => {
       card.addEventListener('click', e => {
-        if (e.target.closest('[data-toggle-club]') || e.target.closest('[data-swap-club]') || e.target.closest('[data-assign-club]')) return;
+        if (e.target.closest('[data-toggle-club]') || e.target.closest('[data-swap-club]') || e.target.closest('[data-assign-club]') || e.target.closest('[data-iron-pick]')) return;
         openClubDetailModal(card.dataset.club);
+      });
+    });
+    wrap.querySelectorAll('[data-iron-pick]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!activeBag) return;
+        openIronBagPickModal(activeBag, btn.dataset.ironPick, false);
       });
     });
     wrap.querySelectorAll('[data-swap-club]').forEach(btn => {
@@ -3901,22 +4020,101 @@ body {
     });
   }
 
-  function toggleClubInBag(bag, clubId) {
+  let ironPickCtx = null;
+  function openIronBagPickModal(bag, clubId, isAdding = true) {
+    const club = state.clubs.find(c => c.id === clubId);
+    if (!bag || !club) return;
+    const owned = getIronTokensFromClub(club);
+    if (!owned.length) return;
+    const initial = isAdding ? owned : getPickedIronTokens(bag, club);
+    ironPickCtx = { bagId: bag.id, clubId, isAdding, owned, selected: new Set(initial) };
+    $('ironBagPickTitle').textContent = `${club.model || '아이언'} · 백 구성`;
+    $('ironBagPickSub').textContent = `${bag.name}에 넣을 번호만 선택하세요 (다른 브랜드와 콤보 세트 가능)`;
+    const renderPickCubes = () => {
+      const box = $('ironBagPickCubes');
+      box.innerHTML = owned.map(tok => {
+        const on = ironPickCtx.selected.has(tok);
+        const label = /^\d+$/.test(tok) && tok.length === 1 ? `${tok}i` : tok;
+        return `<button type="button" class="cube-btn${on ? ' on' : ''}" data-ibp-tok="${esc(tok)}" style="min-height:44px">${esc(label)}</button>`;
+      }).join('');
+      box.querySelectorAll('[data-ibp-tok]').forEach(b => {
+        b.addEventListener('click', () => {
+          const t = b.dataset.ibpTok;
+          if (ironPickCtx.selected.has(t)) ironPickCtx.selected.delete(t);
+          else ironPickCtx.selected.add(t);
+          renderPickCubes();
+        });
+      });
+      const selArr = owned.filter(t => ironPickCtx.selected.has(t));
+      const rangeStr = formatIronTokenRange(selArr);
+      $('ironBagPickSummary').textContent = selArr.length ? `${rangeStr} · ${selArr.length}개 선택됨` : '최소 1개 이상 선택하세요';
+      $('btnIronBagPickSave').disabled = selArr.length === 0;
+      $('btnIronBagPickSave').textContent = selArr.length ? `${selArr.length}개 장착하기` : '선택 필요';
+      $('btnIronBagPickAll').textContent = selArr.length === owned.length ? '전체 해제' : '전체 선택';
+    };
+    renderPickCubes();
+    openModal('ironBagPickModal');
+  }
+  $('btnIronBagPickAll').addEventListener('click', () => {
+    if (!ironPickCtx) return;
+    if (ironPickCtx.selected.size === ironPickCtx.owned.length) ironPickCtx.selected.clear();
+    else ironPickCtx.selected = new Set(ironPickCtx.owned);
+    const box = $('ironBagPickCubes');
+    ironPickCtx.owned.forEach(tok => {
+      const btn = box.querySelector(`[data-ibp-tok="${tok}"]`);
+      if (btn) btn.classList.toggle('on', ironPickCtx.selected.has(tok));
+    });
+    const selArr = ironPickCtx.owned.filter(t => ironPickCtx.selected.has(t));
+    $('ironBagPickSummary').textContent = selArr.length ? `${formatIronTokenRange(selArr)} · ${selArr.length}개 선택됨` : '최소 1개 이상 선택하세요';
+    $('btnIronBagPickSave').disabled = selArr.length === 0;
+    $('btnIronBagPickSave').textContent = selArr.length ? `${selArr.length}개 장착하기` : '선택 필요';
+    $('btnIronBagPickAll').textContent = selArr.length === ironPickCtx.owned.length ? '전체 해제' : '전체 선택';
+  });
+  $('btnIronBagPickSave').addEventListener('click', () => {
+    if (!ironPickCtx) return;
+    const bag = state.bags.find(b => b.id === ironPickCtx.bagId);
+    if (!bag) return;
+    const selArr = ironPickCtx.owned.filter(t => ironPickCtx.selected.has(t));
+    if (!selArr.length) return;
     const ids = new Set(bag.clubIds || []);
-    let added = false;
+    ids.add(ironPickCtx.clubId);
+    bag.clubIds = Array.from(ids);
+    bag.ironPick = bag.ironPick || {};
+    if (selArr.length === ironPickCtx.owned.length) delete bag.ironPick[ironPickCtx.clubId];
+    else bag.ironPick[ironPickCtx.clubId] = selArr;
+    saveBag(bag);
+    const cnt = getClubCount(bag);
+    const rangeStr = formatIronTokenRange(selArr);
+    closeModal('ironBagPickModal');
+    showToast(`${bag.name}에 ${rangeStr} (${selArr.length}개) 장착${cnt > 14 ? ` · ${cnt}/14 초과 허용` : ''}`);
+    ironPickCtx = null;
+    render();
+  });
+
+  function toggleClubInBag(bag, clubId) {
+    const club = state.clubs.find(c => c.id === clubId);
+    const ids = new Set(bag.clubIds || []);
     if (ids.has(clubId)) {
       ids.delete(clubId);
-    } else {
-      ids.add(clubId);
-      added = true;
+      if (bag.ironPick && bag.ironPick[clubId]) delete bag.ironPick[clubId];
+      bag.clubIds = Array.from(ids);
+      saveBag(bag);
+      showToast(`${bag.name}에서 뺐어요`);
+      render();
+      return;
     }
+    if (club && club.cat === 'IR' && getIronTokensFromClub(club).length > 1) {
+      openIronBagPickModal(bag, clubId, true);
+      return;
+    }
+    ids.add(clubId);
     bag.clubIds = Array.from(ids);
     saveBag(bag);
     const cnt = getClubCount(bag);
-    if (added && cnt > 14) {
+    if (cnt > 14) {
       showToast(`${bag.name} 장착 완료 (${cnt}/14 초과 허용)`);
     } else {
-      showToast(added ? `${bag.name}에 장착했어요` : `${bag.name}에서 뺐어요`);
+      showToast(`${bag.name}에 장착했어요`);
     }
     render();
   }
