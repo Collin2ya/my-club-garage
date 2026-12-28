@@ -6573,11 +6573,19 @@ body {
       ctx.fillText('MY CLUB GARAGE', 162, 100);
       ctx.fillStyle = '#2CE39A';
       ctx.font = '700 18px Pretendard, sans-serif';
+      const SHARE_CAT_NAME = {
+        DR: 'Driver', MD: 'Mini Driver', WD: 'Fairway Wood',
+        UT: 'Utility', SH: 'Shaft', DI: 'Driving Iron',
+        IR: 'Iron', WG: 'Wedge', PT: 'Putter',
+        BL: 'Golf Ball'
+      };
       const subTitle = isBag
         ? `WITB · ${bag ? bag.name : 'MAIN BAG'}`
-        : (selCats.length === 1
-          ? `${selCats[0]} · ${CAT_MAP[selCats[0]]?.ko || ''} COLLECTION`
-          : (selCats.length === CATS.length ? 'FULL COLLECTION' : `${selCats.join(' · ')} COLLECTION`));
+        : (selCats.length === CATS.length
+          ? 'FULL COLLECTION'
+          : (selCats.length === 1
+            ? `${SHARE_CAT_NAME[selCats[0]] || selCats[0]} COLLECTION`.toUpperCase()
+            : `${selCats.map(id => SHARE_CAT_NAME[id] || id).join(' · ')} COLLECTION`.toUpperCase()));
       ctx.fillText(subTitle, 162, 130);
 
       // Date pill top-right
@@ -6630,25 +6638,23 @@ body {
         ctx.fillText(`등록 항목 ${items.length}건 · My Club Garage`, 248, 342);
         listStartY = 416;
       } else {
-        const SHARE_CAT_EN = {
-          DR: 'Driver Collection', MD: 'Mini Driver Collection', WD: 'Fairway Wood Collection',
-          UT: 'Utility Collection', SH: 'Shaft Collection', DI: 'Driving Iron Collection',
-          IR: 'Iron Collection', WG: 'Wedge Collection', PT: 'Putter Collection',
-          BL: 'Golf Ball Collection'
-        };
+        const fullNames = selCats.map(id => SHARE_CAT_NAME[id] || id);
         let catEn = 'Collection';
         if (selCats.length === 1) {
-          catEn = SHARE_CAT_EN[selCats[0]] || `${selCats[0]} Collection`;
+          catEn = `${fullNames[0]} Collection`;
         } else if (selCats.length === CATS.length) {
           catEn = 'Full Collection';
         } else if (selCats.length === 2) {
-          catEn = `${selCats[0]} + ${selCats[1]} Collection`;
+          catEn = `${fullNames[0]} + ${fullNames[1]} Collection`;
         } else {
-          catEn = `${selCats.join(' · ')} Collection`;
+          catEn = `${fullNames.join(' · ')} Collection`;
         }
         const colTitle = golferName ? `${golferName}'s ${catEn}` : catEn;
         ctx.fillStyle = '#F8FAFC';
         ctx.font = '800 34px "Barlow Condensed", Pretendard, sans-serif';
+        if (ctx.measureText(colTitle).width > W - 240) {
+          ctx.font = '800 28px "Barlow Condensed", Pretendard, sans-serif';
+        }
         ctx.fillText(fitHeaderText(colTitle, W - 240), 68, 208);
         ctx.fillStyle = '#2CE39A';
         ctx.font = '700 22px Pretendard, sans-serif';
