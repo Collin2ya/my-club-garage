@@ -3020,62 +3020,9 @@ body {
         order: 0,
         clubIds: [],
         createdAt: now
-      },
-      {
-        id: 'c_nike_blade',
-        cat: 'IR',
-        brand: 'Nike Golf',
-        model: 'Original Blade (Serif)',
-        spec: '3-9, P, S',
-        count: 9,
-        tier: 'LIMITED',
-        shaft: '',
-        grip: '',
-        loft: '',
-        sw: '',
-        carry: null,
-        price: null,
-        bought: '',
-        status: 'OWNED',
-        photo: '',
-        memo: '예시 등록 · 세리프 솔 각인 블레이드 9아이언 구성. 세부 스펙을 입력해 두세요.',
-        createdAt: now + 1
-      },
-      {
-        id: 'c_mp37',
-        cat: 'IR',
-        brand: 'Mizuno',
-        model: 'MP-37',
-        spec: '2-PW',
-        count: 9,
-        tier: 'CLASSIC',
-        shaft: '',
-        grip: '',
-        loft: '18°–47°',
-        sw: 'D2',
-        carry: null,
-        price: null,
-        bought: '',
-        status: 'WISH',
-        photo: '',
-        memo: '1025E Grain Flow Forged · 관심 모델 예시 (실제 보유 여부에 맞게 상태 변경 가능)',
-        createdAt: now + 2
       }
     ];
 
-    const seedBags = [
-      {
-        id: 'b_main',
-        name: 'MAIN BAG',
-        subtitle: '기본 라운딩 14클럽 세팅',
-        photo: 'images/bag-main.jpg',
-        order: 0,
-        clubIds: ['c_220mb'],
-        createdAt: now
-      }
-    ];
-
-    seedClubs.forEach(c => localStorage.setItem(CLUB_PREFIX + c.id, JSON.stringify(c)));
     seedBags.forEach(b => localStorage.setItem(BAG_PREFIX + b.id, JSON.stringify(b)));
     localStorage.setItem(SEED_KEY, '1');
     loadAll();
