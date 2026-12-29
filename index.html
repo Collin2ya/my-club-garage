@@ -8,6 +8,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>My Club Garage</title>
+  <meta name="theme-color" content="#0B1016">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Club Garage">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /*
   Design Exploration (3 worlds considered):
@@ -2042,17 +2053,6 @@ body {
 }
 .garage-more-btn:active { background: rgba(44,227,154,0.14); }
 </style>
-<meta name="theme-color" content="#0A0E12">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MCG">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body>
 <div class="app">
@@ -3069,6 +3069,24 @@ body {
     const filtered = owned.filter(t => saved.includes(t));
     return filtered.length ? filtered : owned;
   }
+  function getIronSortBounds(bag, c) {
+    const picked = bag ? getPickedIronTokens(bag, c) : getIronTokensFromClub(c);
+    if (!picked.length) return { min: 999, max: 999 };
+    const idxs = picked.map(t => {
+      const idx = IRON_ORDER.indexOf(t);
+      return idx === -1 ? 999 : idx;
+    });
+    return { min: Math.min(...idxs), max: Math.max(...idxs) };
+  }
+  function compareIronForBag(bag, a, b) {
+    const ba = getIronSortBounds(bag, a);
+    const bb = getIronSortBounds(bag, b);
+    if (ba.min !== bb.min) return ba.min - bb.min;
+    if (ba.max !== bb.max) return ba.max - bb.max;
+    const brandCmp = String(a.brand || '').localeCompare(String(b.brand || ''), 'en', { sensitivity: 'base', numeric: true });
+    if (brandCmp !== 0) return brandCmp;
+    return String(a.model || '').localeCompare(String(b.model || ''), 'en', { sensitivity: 'base', numeric: true });
+  }
   function getClubCount(bag) {
     return getBagClubs(bag).reduce((sum, c) => {
       if (c.cat === 'SH' || c.cat === 'BL') return sum;
@@ -3206,15 +3224,7 @@ body {
     wrap.innerHTML = CATS.map(cat => {
       const list = bagClubs.filter(c => c.cat === cat.id);
       if (cat.id === 'IR' && list.length > 1) {
-        const minIronIdx = c => {
-          const picked = getPickedIronTokens(bag, c);
-          if (!picked.length) return 999;
-          return Math.min(...picked.map(t => {
-            const idx = IRON_ORDER.indexOf(t);
-            return idx === -1 ? 999 : idx;
-          }));
-        };
-        list.sort((a, b) => minIronIdx(a) - minIronIdx(b));
+        list.sort((a, b) => compareIronForBag(bag, a, b));
       }
       const isBallCat = (cat.id === 'BL');
       const totalBalls = isBallCat ? list.reduce((s, c) => s + (Math.max(0, Number(c.ballQty) || 0)), 0) : 0;
@@ -6993,7 +7003,7 @@ body {
     ctx.quadraticCurveTo(x, y, x + r, y);
     ctx.closePath();
   }
-  function getShareSpecLine(c) {
+  function getShareSpecLine(c, bag) {
     const parts = [];
     if (c.cat === 'BL') {
       if (c.ballLayer) parts.push(c.ballLayer);
@@ -7004,7 +7014,9 @@ body {
       const rem = q % 12;
       parts.push(dz ? (rem ? `${q}구(${dz}dz+${rem})` : `${q}구(${dz}dz)`) : `${q}구`);
     } else if (c.cat === 'IR') {
-      if (c.spec) parts.push(c.spec);
+      const picked = bag ? getPickedIronTokens(bag, c) : [];
+      if (picked.length) parts.push(formatIronTokenRange(picked));
+      else if (c.spec) parts.push(c.spec);
       if (c.loft && c.lie) parts.push(`#7 ${c.loft}/${c.lie}`);
       else if (c.loft) parts.push(`#7 ${c.loft}`);
       if (c.sw) parts.push(c.sw);
@@ -7048,7 +7060,11 @@ body {
       const isBag = (shareScope === 'BAG');
       const selCats = isBag ? [] : (shareSelectedCats.length ? CATS.map(c => c.id).filter(id => shareSelectedCats.includes(id)) : []);
       const items = isBag
-        ? (bag ? getBagClubs(bag) : [])
+        ? (bag ? CATS.flatMap(cat => {
+            const list = getBagClubs(bag).filter(c => c.cat === cat.id);
+            if (cat.id === 'IR' && list.length > 1) list.sort((a, b) => compareIronForBag(bag, a, b));
+            return list;
+          }) : [])
         : selCats.flatMap(catId => state.clubs.filter(c => c.cat === catId));
       const catLabelShort = selCats.length === CATS.length
         ? 'FULL'
@@ -7244,7 +7260,7 @@ body {
           ctx.textAlign = 'left';
 
           // Right specs (measured first so title never collides)
-          const spec = getShareSpecLine(c);
+          const spec = getShareSpecLine(c, isBag ? bag : null);
           const rightText = spec.top || '';
           ctx.fillStyle = '#CBD5E1';
           ctx.font = '600 18.5px Pretendard, sans-serif';
@@ -7557,11 +7573,11 @@ body {
 })();
 </script>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
