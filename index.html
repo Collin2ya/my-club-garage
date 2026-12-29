@@ -2306,8 +2306,14 @@ body {
         </div>
         <div class="field hidden" id="drLengthField">
           <label id="fLengthLabel">클럽 길이</label>
-          <select id="fDrLengthSelect" style="margin-bottom:6px">
+          <select id="fDrLengthSelect">
             <option value="">선택</option>
+            <option value='43.0"'>43.0"</option>
+            <option value='43.25"'>43.25"</option>
+            <option value='43.5"'>43.5"</option>
+            <option value='43.75"'>43.75"</option>
+            <option value='44.0"'>44.0"</option>
+            <option value='44.25"'>44.25"</option>
             <option value='44.5"'>44.5"</option>
             <option value='44.75"'>44.75"</option>
             <option value='45.0"'>45.0"</option>
@@ -2317,7 +2323,8 @@ body {
             <option value='46.0"'>46.0"</option>
             <option value="__CUSTOM__">직접 입력</option>
           </select>
-          <input type="text" id="fDrLength" class="hidden" placeholder='예: 45.125"'>
+          <input type="text" id="fDrLength" class="hidden" placeholder='예: 45.125"' style="margin-top:6px">
+          <div class="hidden" id="drLengthAutoHint" style="font-size:11px;color:var(--accent);margin-top:4px;font-weight:600;line-height:1.25">샤프트 장착 시 자동 입력</div>
         </div>
         <div class="field hidden" id="drSleeveField">
           <label>슬리브 셋팅</label>
@@ -2471,7 +2478,7 @@ body {
             <input type="text" id="fShaft" placeholder="예: Tour AD DI-6, Ventus TR Blue 6" style="flex:1;min-width:0">
             <button type="button" class="model-search-btn hidden" id="btnOpenShaftPicker">검색</button>
           </div>
-          <div class="hidden" id="shaftAutoHint" style="font-size:11.5px;color:var(--accent);margin-top:5px;font-weight:600">샤프트에서 자동으로 입력됩니다</div>
+          <div class="hidden" id="shaftAutoHint" style="font-size:11px;color:var(--accent);margin-top:4px;font-weight:600;line-height:1.25">샤프트 장착 시 자동 입력</div>
           <div class="bag-checks hidden" id="fShaftHistory" style="margin-top:6px"></div>
         </div>
         <div class="field hidden" id="shaftWeightField">
@@ -2494,7 +2501,7 @@ body {
         </div>
         <div class="field" id="swField">
           <label>스윙웨이트</label>
-          <select id="fSwSelect" style="margin-bottom:6px">
+          <select id="fSwSelect">
             <option value="">선택</option>
             <option value="C8">C8</option>
             <option value="C9">C9</option>
@@ -2510,7 +2517,8 @@ body {
             <option value="D9">D9</option>
             <option value="__CUSTOM__">직접 입력</option>
           </select>
-          <input type="text" id="fSw" class="hidden" placeholder="예: C7, E0">
+          <input type="text" id="fSw" class="hidden" placeholder="예: C7, E0" style="margin-top:6px">
+          <div class="hidden" id="swAutoHint" style="font-size:11px;color:var(--accent);margin-top:4px;font-weight:600;line-height:1.25">샤프트 장착 시 자동 입력</div>
         </div>
         <div class="field" id="flexField">
           <label>플렉스</label>
@@ -2574,6 +2582,27 @@ body {
           </select>
           <input type="text" id="fGrip" class="hidden" placeholder="예: 55g / 골프프라이드 MCC 50g">
           <div class="bag-checks hidden" id="fGripHistory" style="margin-top:6px"></div>
+        </div>
+        <div class="field hidden" id="shaftLengthField">
+          <label>장착 길이</label>
+          <select id="fShaftLengthSelect" style="margin-bottom:6px">
+            <option value="">선택</option>
+            <option value='43.0"'>43.0"</option>
+            <option value='43.25"'>43.25"</option>
+            <option value='43.5"'>43.5"</option>
+            <option value='43.75"'>43.75"</option>
+            <option value='44.0"'>44.0"</option>
+            <option value='44.25"'>44.25"</option>
+            <option value='44.5"'>44.5"</option>
+            <option value='44.75"'>44.75"</option>
+            <option value='45.0"'>45.0"</option>
+            <option value='45.25"'>45.25"</option>
+            <option value='45.5"'>45.5"</option>
+            <option value='45.75"'>45.75"</option>
+            <option value='46.0"'>46.0"</option>
+            <option value="__CUSTOM__">직접 입력</option>
+          </select>
+          <input type="text" id="fShaftLength" class="hidden" placeholder='예: 45.125"'>
         </div>
         <div class="field full hidden" id="shaftLinkedClubField">
           <label>장착 클럽</label>
@@ -2814,6 +2843,28 @@ body {
   </div>
 </div>
 
+<!-- Swap Shaft Modal -->
+<div class="backdrop" id="swapShaftModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">샤프트 장착 / 교체</div>
+      <button class="sheet-close" data-close="swapShaftModal">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div id="swapShaftClubInfo" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+      <div style="display:flex;gap:6px;margin-bottom:12px">
+        <button type="button" class="chip active" id="btnSwapFilterCompat">호환 슬리브만</button>
+        <button type="button" class="chip" id="btnSwapFilterAll">같은 용도 전체</button>
+      </div>
+      <div id="swapShaftList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto"></div>
+    </div>
+    <div class="sheet-foot" style="gap:8px">
+      <button type="button" class="btn danger hidden" id="btnUnlinkShaft" style="flex:1">장착 해제</button>
+      <button type="button" class="btn" data-close="swapShaftModal" style="flex:1">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- Custom Bag Skin Modal -->
 <div class="backdrop" id="customSkinModal">
   <div class="sheet">
@@ -2969,9 +3020,62 @@ body {
         order: 0,
         clubIds: [],
         createdAt: now
+      },
+      {
+        id: 'c_nike_blade',
+        cat: 'IR',
+        brand: 'Nike Golf',
+        model: 'Original Blade (Serif)',
+        spec: '3-9, P, S',
+        count: 9,
+        tier: 'LIMITED',
+        shaft: '',
+        grip: '',
+        loft: '',
+        sw: '',
+        carry: null,
+        price: null,
+        bought: '',
+        status: 'OWNED',
+        photo: '',
+        memo: '예시 등록 · 세리프 솔 각인 블레이드 9아이언 구성. 세부 스펙을 입력해 두세요.',
+        createdAt: now + 1
+      },
+      {
+        id: 'c_mp37',
+        cat: 'IR',
+        brand: 'Mizuno',
+        model: 'MP-37',
+        spec: '2-PW',
+        count: 9,
+        tier: 'CLASSIC',
+        shaft: '',
+        grip: '',
+        loft: '18°–47°',
+        sw: 'D2',
+        carry: null,
+        price: null,
+        bought: '',
+        status: 'WISH',
+        photo: '',
+        memo: '1025E Grain Flow Forged · 관심 모델 예시 (실제 보유 여부에 맞게 상태 변경 가능)',
+        createdAt: now + 2
       }
     ];
 
+    const seedBags = [
+      {
+        id: 'b_main',
+        name: 'MAIN BAG',
+        subtitle: '기본 라운딩 14클럽 세팅',
+        photo: 'images/bag-main.jpg',
+        order: 0,
+        clubIds: ['c_220mb'],
+        createdAt: now
+      }
+    ];
+
+    seedClubs.forEach(c => localStorage.setItem(CLUB_PREFIX + c.id, JSON.stringify(c)));
     seedBags.forEach(b => localStorage.setItem(BAG_PREFIX + b.id, JSON.stringify(b)));
     localStorage.setItem(SEED_KEY, '1');
     loadAll();
@@ -3894,7 +3998,7 @@ body {
     if (c.ptColor) rows.push(['컬러 / 마감', c.ptColor]);
     if (c.ptFace) rows.push(['페이스 타입', c.ptFace]);
     if (c.ptZeroTorque) rows.push(['토크 타입', 'ZT (제로토크)']);
-    if (c.length) rows.push([isIR ? '클럽 길이 (7i)' : '클럽 길이', c.length]);
+    if (c.length || c.shaftLength) rows.push([c.cat === 'SH' ? '장착 길이' : (isIR ? '클럽 길이 (7i)' : '클럽 길이'), c.cat === 'SH' ? (c.shaftLength || c.length) : c.length]);
     if (c.lie) rows.push([isIR ? '라이각 (7i)' : '라이각', c.lie]);
     if (c.ironMaterial) rows.push(['소재', c.ironMaterial]);
     if (c.cat === 'BL') {
@@ -3906,9 +4010,11 @@ body {
       const rem = q % 12;
       rows.push(['보유 재고', dz ? (rem ? `${q}구 (${dz}더즌 + ${rem}구)` : `${q}구 (${dz}더즌)`) : `${q}구`]);
     }
+    const isMetalDetail = (c.cat === 'DR' || c.cat === 'MD' || c.cat === 'WD' || c.cat === 'UT');
     if (c.cat !== 'BL') {
       if (c.sleeve) rows.push(['슬리브 세팅', c.sleeve]);
       if (c.shaft) rows.push(['샤프트', c.shaft]);
+      else if (isMetalDetail) rows.push(['샤프트', '미장착 (탭하여 선택)']);
       if (c.shaftWeight) rows.push(['샤프트 무게', c.shaftWeight]);
       if (c.shaftSleeve) rows.push(['슬리브 타입', c.shaftSleeve]);
       if (c.flex) rows.push(['플렉스', c.flex]);
@@ -3960,12 +4066,26 @@ body {
 
       ${rows.length ? `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
-          ${rows.map(([k, v]) => `
-            <div style="padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(11,16,22,0.75)">
-              <div style="font-size:11px;color:var(--faint);font-weight:600">${esc(k)}</div>
-              <div style="font-size:13.5px;color:var(--ink);font-weight:700;margin-top:3px;font-family:'JetBrains Mono',Pretendard,sans-serif">${esc(v)}</div>
-            </div>
-          `).join('')}
+          ${rows.map(([k, v]) => {
+            const isShaftTap = isMetalDetail && k === '샤프트';
+            if (isShaftTap) {
+              return `
+                <button type="button" id="btnDetailSwapShaft" style="text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--accent-line);background:rgba(44,227,154,0.08);cursor:pointer;display:flex;flex-direction:column;gap:2px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                    <span style="font-size:11px;color:var(--accent);font-weight:700">${esc(k)}</span>
+                    <span style="font-size:10px;color:var(--accent);font-weight:700">⇄ 교체</span>
+                  </div>
+                  <div style="font-size:13.5px;color:var(--text,#F2F6FA);font-weight:700;margin-top:1px;font-family:'JetBrains Mono',Pretendard,sans-serif">${esc(v)}</div>
+                </button>
+              `;
+            }
+            return `
+              <div style="padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(11,16,22,0.75)">
+                <div style="font-size:11px;color:var(--faint);font-weight:600">${esc(k)}</div>
+                <div style="font-size:13.5px;color:var(--ink);font-weight:700;margin-top:3px;font-family:'JetBrains Mono',Pretendard,sans-serif">${esc(v)}</div>
+              </div>
+            `;
+          }).join('')}
         </div>
       ` : ''}
 
@@ -3978,6 +4098,10 @@ body {
         </div>
       ` : ''}
     `;
+    const swapShaftBtn = $('btnDetailSwapShaft');
+    if (swapShaftBtn) {
+      swapShaftBtn.addEventListener('click', () => openSwapShaftModal(c.id));
+    }
     openModal('clubDetailModal');
     const pinBtn = $('btnDetailPin');
     if (pinBtn) {
@@ -3987,6 +4111,181 @@ body {
       pinBtn.textContent = c.featured ? '★ 대표' : '☆ 대표';
     }
   }
+
+  let swapShaftClubId = null;
+  let swapShaftCompatOnly = true;
+
+  function shaftTargetGroupForClub(cat) {
+    if (cat === 'DR' || cat === 'MD') return 'DR';
+    if (cat === 'WD') return 'WD';
+    if (cat === 'UT') return 'UT';
+    return 'DR';
+  }
+
+  function formatShaftCombinedFlex(sh) {
+    const wNum = parseInt(String(sh.shaftWeight || '').replace(/[^\d]/g, ''), 10);
+    const wDigit = Number.isFinite(wNum) && wNum > 0 ? String(Math.floor(wNum / 10)) : '';
+    return (wDigit && sh.flex) ? `${wDigit}${sh.flex}` : (sh.flex || (wDigit ? `${wDigit}0g` : ''));
+  }
+
+  function renderSwapShaftList() {
+    const club = state.clubs.find(x => x.id === swapShaftClubId);
+    if (!club) return;
+    const targetGrp = shaftTargetGroupForClub(club.cat);
+    const targetLbl = targetGrp === 'DR' ? '드라이버' : (targetGrp === 'WD' ? '우드' : '유틸');
+    const clubBrandKey = String(club.brand || '').trim().toLowerCase();
+
+    $('swapShaftClubInfo').innerHTML =
+      `<strong style="color:var(--text,#F2F6FA)">${esc([club.brand, club.model].filter(Boolean).join(' '))}</strong> · ${esc(targetLbl)} 샤프트 선택` +
+      (club.brand ? ` (슬리브 기준: ${esc(club.brand)})` : '');
+
+    $('btnSwapFilterCompat').classList.toggle('active', swapShaftCompatOnly);
+    $('btnSwapFilterAll').classList.toggle('active', !swapShaftCompatOnly);
+    $('btnUnlinkShaft').classList.toggle('hidden', !club.shaftId && !club.shaft);
+
+    const sameTarget = state.clubs.filter(s => {
+      if (s.cat !== 'SH') return false;
+      const st = s.shaftTarget || 'DR';
+      return st === targetGrp;
+    });
+
+    const filtered = sameTarget.filter(s => {
+      if (!swapShaftCompatOnly) return true;
+      if (!clubBrandKey) return true;
+      const sl = String(s.shaftSleeve || '').trim().toLowerCase();
+      return sl === clubBrandKey || sl === '슬리브 없음';
+    });
+
+    filtered.sort((a, b) => {
+      const aCur = (club.shaftId && a.id === club.shaftId) ? 0 : 1;
+      const bCur = (club.shaftId && b.id === club.shaftId) ? 0 : 1;
+      if (aCur !== bCur) return aCur - bCur;
+      const brCmp = String(a.brand || '').localeCompare(String(b.brand || ''), 'en', { sensitivity: 'base', numeric: true });
+      if (brCmp !== 0) return brCmp;
+      return String(a.model || '').localeCompare(String(b.model || ''), 'en', { sensitivity: 'base', numeric: true });
+    });
+
+    const listEl = $('swapShaftList');
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:20px 12px;text-align:center;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:12px">
+        ${swapShaftCompatOnly
+          ? `호환되는 ${esc(club.brand || '')} ${esc(targetLbl)} 샤프트가 없어요.<br><span style="font-size:12px;color:var(--faint)">위에서 <strong>같은 용도 전체</strong>를 눌러 확인해 보세요.</span>`
+          : `등록된 ${esc(targetLbl)} 샤프트가 아직 없어요.`}
+      </div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(s => {
+      const isCur = !!club.shaftId && club.shaftId === s.id;
+      const t = s.shaftTarget || 'DR';
+      const badge = t === 'WD' ? 'W' : (t === 'UT' ? 'H' : 'D');
+      const other = s.linkedClubId && s.linkedClubId !== club.id
+        ? state.clubs.find(x => x.id === s.linkedClubId)
+        : null;
+      const shLen = s.shaftLength || s.length || '';
+      const wf = formatShaftCombinedFlex(s);
+      const meta = [wf, s.shaftSleeve, shLen, s.sw, s.grip].filter(Boolean).join(' · ');
+      return `
+        <button type="button" data-pick-swap-shaft="${esc(s.id)}" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:12px;border:1px solid ${isCur ? 'var(--accent)' : 'var(--line-hi)'};background:${isCur ? 'rgba(44,227,154,0.12)' : 'rgba(16,22,29,0.92)'};cursor:pointer">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:rgba(44,227,154,0.18);border:1px solid var(--accent-line);color:var(--accent);font-size:12px;font-weight:800;font-family:'Barlow Condensed',sans-serif;flex-shrink:0">${badge}</span>
+              <span style="font-size:14px;font-weight:800;color:var(--text,#F2F6FA);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc([s.brand, s.model].filter(Boolean).join(' '))}</span>
+            </div>
+            ${meta ? `<div style="font-size:11.5px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',Pretendard,sans-serif">${esc(meta)}</div>` : ''}
+            ${other ? `<div style="font-size:11px;color:#F5C86B;margin-top:3px">현재 장착 중: ${esc([other.brand, other.model].filter(Boolean).join(' '))}</div>` : ''}
+          </div>
+          <span style="font-size:11.5px;font-weight:800;color:${isCur ? 'var(--accent)' : 'var(--muted)'};flex-shrink:0">${isCur ? '현재 장착' : '선택'}</span>
+        </button>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-pick-swap-shaft]').forEach(btn => {
+      btn.addEventListener('click', () => equipShaftToClub(club.id, btn.dataset.pickSwapShaft));
+    });
+  }
+
+  function openSwapShaftModal(clubId) {
+    swapShaftClubId = clubId;
+    swapShaftCompatOnly = true;
+    renderSwapShaftList();
+    openModal('swapShaftModal');
+  }
+
+  function equipShaftToClub(clubId, shaftId) {
+    const club = state.clubs.find(x => x.id === clubId);
+    const sh = state.clubs.find(x => x.id === shaftId && x.cat === 'SH');
+    if (!club || !sh) return;
+
+    // Unlink previously equipped shaft from this club
+    if (club.shaftId && club.shaftId !== sh.id) {
+      const oldSh = state.clubs.find(x => x.id === club.shaftId);
+      if (oldSh && oldSh.linkedClubId === club.id) {
+        oldSh.linkedClubId = '';
+        saveClub(oldSh);
+      }
+    }
+    // Unlink this shaft from any other club
+    if (sh.linkedClubId && sh.linkedClubId !== club.id) {
+      const other = state.clubs.find(x => x.id === sh.linkedClubId);
+      if (other && other.shaftId === sh.id) {
+        other.shaft = '';
+        other.flex = '';
+        other.grip = '';
+        other.length = '';
+        other.sw = '';
+        other.shaftId = '';
+        saveClub(other);
+      }
+    }
+
+    const shLabel = [sh.brand, sh.model].filter(Boolean).join(' ').trim();
+    club.shaft = shLabel || sh.shaft || '';
+    club.flex = formatShaftCombinedFlex(sh);
+    club.grip = sh.grip || '';
+    club.length = sh.shaftLength || sh.length || '';
+    if (sh.sw) club.sw = sh.sw;
+    club.shaftId = sh.id;
+    sh.linkedClubId = club.id;
+    saveClub(club);
+    saveClub(sh);
+
+    closeModal('swapShaftModal');
+    showToast(`샤프트를 교체했어요 (${club.shaft})`);
+    render();
+    openClubDetail(club.id);
+  }
+
+  $('btnSwapFilterCompat').addEventListener('click', () => {
+    swapShaftCompatOnly = true;
+    renderSwapShaftList();
+  });
+  $('btnSwapFilterAll').addEventListener('click', () => {
+    swapShaftCompatOnly = false;
+    renderSwapShaftList();
+  });
+  $('btnUnlinkShaft').addEventListener('click', () => {
+    const club = state.clubs.find(x => x.id === swapShaftClubId);
+    if (!club) return;
+    if (club.shaftId) {
+      const oldSh = state.clubs.find(x => x.id === club.shaftId);
+      if (oldSh && oldSh.linkedClubId === club.id) {
+        oldSh.linkedClubId = '';
+        saveClub(oldSh);
+      }
+    }
+    club.shaft = '';
+    club.flex = '';
+    club.grip = '';
+    club.length = '';
+    club.sw = '';
+    club.shaftId = '';
+    saveClub(club);
+    closeModal('swapShaftModal');
+    showToast('샤프트 장착을 해제했어요');
+    render();
+    openClubDetail(club.id);
+  });
 
   $('btnDetailPin').addEventListener('click', () => {
     const id = viewingDetailClubId;
@@ -4390,7 +4689,7 @@ body {
     { brand: 'Miura Giken', model: 'MB-101', year: '2019' }
   ];
   const DR_LOFTS = ['8°', '8.5°', '9°', '9.5°', '10°', '10.5°', '11°', '11.5°'];
-  const DR_LENGTHS = ['44.5"', '44.75"', '45.0"', '45.25"', '45.5"', '45.75"', '46.0"'];
+  const DR_LENGTHS = ['43.0"', '43.25"', '43.5"', '43.75"', '44.0"', '44.25"', '44.5"', '44.75"', '45.0"', '45.25"', '45.5"', '45.75"', '46.0"'];
   const MD_LOFTS = ['11°', '11.5°', '12°', '12.5°', '13°', '13.5°'];
   const MD_LENGTHS = ['43.25"', '43.5"', '43.75"', '44.0"'];
   const WD_NUMS = ['2W', '3W', '3+W', '4W', '5W', '6W', '7W', '8W', '9W'];
@@ -5462,7 +5761,7 @@ body {
     if (hint) {
       const lbl = selectedShaftTarget === 'DR' ? '드라이버' : (selectedShaftTarget === 'WD' ? '우드' : '유틸');
       hint.textContent = candidates.length
-        ? `${lbl} 목록에서 고르면 저장 시 샤프트·플렉스·그립무게가 자동으로 입력됩니다.`
+        ? `${lbl} 목록에서 고르면 저장 시 샤프트·플렉스·그립무게·장착길이·스윙웨이트가 자동으로 입력됩니다.`
         : `등록된 ${lbl} 클럽이 아직 없어요.`;
     }
   }
@@ -5952,9 +6251,11 @@ body {
     $('shaftSummaryField').classList.toggle('hidden', !isSH);
     $('shaftWeightField').classList.toggle('hidden', !isSH);
     $('shaftSleeveField').classList.toggle('hidden', !isSH);
+    $('shaftLengthField').classList.toggle('hidden', !isSH);
     $('shaftLinkedClubField').classList.toggle('hidden', !isSH);
     if (isSH) updateShaftSummary();
     $('shaftAutoHint').classList.toggle('hidden', !isMetal);
+    if ($('drLengthAutoHint')) $('drLengthAutoHint').classList.toggle('hidden', !isMetal);
     $('drHeroBanner').classList.toggle('hidden', !isMetal && !isSH);
     const heroTitle = $('drHeroBanner').querySelector('.dr-hero-title');
     if (heroTitle) {
@@ -5981,7 +6282,13 @@ body {
     $('ironLieField').classList.toggle('hidden', !isIR && !isDI && !isWG && !isPT);
     $('specField').classList.toggle('hidden', isMetal || isIR || isDI || isWG || isPT || isBL || isSH);
     $('drLoftField').classList.toggle('hidden', isSH || isBL);
-    $('swField').classList.toggle('hidden', isSH || isBL);
+    $('swField').classList.toggle('hidden', isBL);
+    if ($('swAutoHint')) $('swAutoHint').classList.toggle('hidden', !isMetal);
+    if (isSH) {
+      $('fSw').placeholder = '예: D2';
+      populateSelectOptions('fSwSelect', SW_LONG_PRESETS);
+      syncDrSelectAndInput('fSwSelect', 'fSw', SW_LONG_PRESETS, $('fSw').value.trim());
+    }
     if (isDI) {
       $('fModel').placeholder = '검색 버튼 또는 직접 입력';
       $('fSw').placeholder = '예: D2';
@@ -6208,6 +6515,8 @@ body {
   wireDrSelect('fShaftWeightSelect', 'fShaftWeight');
   const SH_SLEEVE_TYPES = [...DR_BRANDS, '슬리브 없음'];
   wireDrSelect('fShaftSleeveSelect', 'fShaftSleeve');
+  const SH_LENGTH_PRESETS = [...DR_LENGTHS];
+  wireDrSelect('fShaftLengthSelect', 'fShaftLength');
   $('fCat').addEventListener('change', () => {
     applyCatFormMode();
     renderShaftAndGripHistory();
@@ -6313,7 +6622,7 @@ body {
     setBallSelectsFromTotal((club && club.ballQty != null) ? club.ballQty : 12);
     $('fDrLength').value = club?.length || '';
     $('fDrSleeve').value = club?.sleeve || '';
-    const initSwList = ['DR', 'MD', 'WD', 'UT'].includes($('fCat').value) ? SW_LONG_PRESETS : SW_PRESETS;
+    const initSwList = ['DR', 'MD', 'WD', 'UT', 'SH'].includes($('fCat').value) ? SW_LONG_PRESETS : SW_PRESETS;
     populateSelectOptions('fSwSelect', initSwList);
     syncDrSelectAndInput('fSwSelect', 'fSw', initSwList, club?.sw || '');
     $('fStatus').value = club?.status || 'OWNED';
@@ -6328,6 +6637,7 @@ body {
     selectedShaftTarget = club?.shaftTarget || 'DR';
     syncDrSelectAndInput('fShaftWeightSelect', 'fShaftWeight', SH_WEIGHT_PRESETS, club?.shaftWeight || '');
     syncDrSelectAndInput('fShaftSleeveSelect', 'fShaftSleeve', SH_SLEEVE_TYPES, club?.shaftSleeve || '');
+    syncDrSelectAndInput('fShaftLengthSelect', 'fShaftLength', SH_LENGTH_PRESETS, club?.shaftLength || club?.length || '');
     applyCatFormMode();
     if ($('fCat').value === 'SH') {
       renderShaftTargetCubes();
@@ -6407,9 +6717,15 @@ body {
       ? (loftSelVal === '__CUSTOM__' ? $('fLoft').value.trim() : loftSelVal)
       : $('fLoft').value.trim();
     const lenSelVal = $('fDrLengthSelect').value;
-    const length = (isDR || isIR || isDI || isWG || isPT)
-      ? (lenSelVal === '__CUSTOM__' ? $('fDrLength').value.trim() : lenSelVal)
+    const shLenSelVal = $('fShaftLengthSelect').value;
+    const shLength = cat === 'SH'
+      ? (shLenSelVal === '__CUSTOM__' ? $('fShaftLength').value.trim() : shLenSelVal)
       : '';
+    const length = cat === 'SH'
+      ? shLength
+      : ((isDR || isIR || isDI || isWG || isPT)
+          ? (lenSelVal === '__CUSTOM__' ? $('fDrLength').value.trim() : lenSelVal)
+          : '');
     const flexSelVal = $('fFlexSelect').value;
     const flex = flexSelVal === '__CUSTOM__' ? $('fFlex').value.trim() : flexSelVal;
     const swSelVal = $('fSwSelect').value;
@@ -6457,6 +6773,7 @@ body {
       shaftTarget: cat === 'SH' ? selectedShaftTarget : '',
       shaftWeight: cat === 'SH' ? ($('fShaftWeightSelect').value === '__CUSTOM__' ? $('fShaftWeight').value.trim() : $('fShaftWeightSelect').value) : '',
       shaftSleeve: cat === 'SH' ? ($('fShaftSleeveSelect').value === '__CUSTOM__' ? $('fShaftSleeve').value.trim() : $('fShaftSleeveSelect').value) : '',
+      shaftLength: cat === 'SH' ? shLength : '',
       linkedClubId: cat === 'SH' ? ($('fShaftLinkedClub').value || '') : '',
       specSheet: isIR ? buildIronSpecSheetSnapshot() : null,
       carry: prev?.carry ?? null,
@@ -6480,6 +6797,8 @@ body {
           oldC.shaft = '';
           oldC.flex = '';
           oldC.grip = '';
+          oldC.length = '';
+          oldC.sw = '';
           oldC.shaftId = '';
           saveClub(oldC);
         }
@@ -6494,6 +6813,8 @@ body {
           dst.shaft = shLabel || club.shaft || '';
           dst.flex = combinedFlex;
           dst.grip = club.grip || '';
+          if (club.shaftLength) dst.length = club.shaftLength;
+          if (club.sw) dst.sw = club.sw;
           dst.shaftId = club.id;
           saveClub(dst);
         }
