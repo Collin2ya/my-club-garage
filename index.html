@@ -1658,7 +1658,7 @@ body {
   border-radius: 18px;
   padding: 6px;
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   box-shadow: 0 12px 32px rgba(0,0,0,0.48);
   z-index: 40;
@@ -1670,13 +1670,15 @@ body {
   background: transparent;
   color: var(--muted);
   font-family: "Barlow Condensed", Pretendard, sans-serif;
-  font-size: 15px;
+  font-size: clamp(12.5px, 3.5vw, 15px);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 0 6px;
   cursor: pointer;
 }
 .bnav-btn.active {
@@ -2390,7 +2392,6 @@ body {
   <button class="bnav-btn active" data-view="witb">🎒 WITB</button>
   <button class="bnav-btn" data-view="garage">🧰 GARAGE</button>
   <button class="bnav-btn" data-view="round">⛳ ROUND</button>
-  <button class="bnav-add" id="btnAddBottom" aria-label="클럽 추가">+</button>
 </div>
 
 <!-- Ball Inventory Modal -->
@@ -8558,7 +8559,6 @@ body {
     });
   });
   $('btnAddTop').addEventListener('click', () => openClubModal(null, state.view === 'garage' && state.garageCat !== 'ALL' ? state.garageCat : undefined));
-  $('btnAddBottom').addEventListener('click', () => openClubModal(null, state.view === 'garage' && state.garageCat !== 'ALL' ? state.garageCat : undefined));
   $('garageSearch').addEventListener('input', e => {
     state.search = e.target.value;
     renderGarage(getActiveBag());
