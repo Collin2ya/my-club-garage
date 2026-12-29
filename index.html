@@ -183,13 +183,138 @@ body {
   box-shadow: 0 4px 16px rgba(44,227,154,0.22);
   transition: transform 120ms ease, filter 120ms ease;
 }
-.add-btn:active { transform: scale(0.96); }
-
-/* Primary View Switcher (WITB / CLUB GARAGE) */
-.mode-tabs {
+.round-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.round-sec-title {
+  font-family: 'Barlow Condensed', Pretendard, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.round-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hole-chips {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin: 10px 0 12px;
+}
+.hole-chip {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-hi);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', Pretendard, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  cursor: pointer;
+}
+.hole-chip.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  color: var(--text);
+}
+.hole-chip.eagle { background: rgba(245, 200, 91, 0.28); border: 1.5px solid #F5C85B; color: #FFE082; box-shadow: 0 0 8px rgba(245, 200, 91, 0.28); }
+.hole-chip.birdie { background: rgba(44, 227, 154, 0.25); border: 1.5px solid #2CE39A; color: #6EF7C2; box-shadow: 0 0 8px rgba(44, 227, 154, 0.25); }
+.hole-chip.par { background: rgba(226, 232, 240, 0.14); border: 1.5px solid rgba(226, 232, 240, 0.55); color: #F1F5F9; }
+.hole-chip.bogey { background: rgba(251, 146, 60, 0.24); border: 1.5px solid #FB923C; color: #FED7AA; box-shadow: 0 0 8px rgba(251, 146, 60, 0.22); }
+.hole-chip.double { background: rgba(248, 113, 113, 0.26); border: 1.5px solid #F87171; color: #FECACA; box-shadow: 0 0 8px rgba(248, 113, 113, 0.26); }
+.hole-par-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+  margin-bottom: 14px;
+}
+.par-btn {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line-hi);
+  background: var(--panel-hi);
+  color: var(--muted);
+  font-family: 'Barlow Condensed', Pretendard, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.par-btn.active {
+  background: rgba(44, 227, 154, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.stepper-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--panel-hi);
+  border: 1px solid var(--line-hi);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.stepper-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid var(--line-hi);
+  background: #17212B;
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper-btn:active { transform: scale(0.95); }
+.stepper-val {
+  text-align: center;
+  flex: 1;
+}
+.stepper-num {
+  font-family: 'JetBrains Mono', Pretendard, sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--text);
+}
+.stepper-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.round-hist-item {
+  background: var(--panel-hi);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.add-btn:active { transform: scale(0.96); }
+
+/* Primary View Switcher (WITB / CLUB GARAGE / ROUND) */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
   background: var(--bg-2);
   border: 1px solid var(--line);
   padding: 5px;
@@ -2080,8 +2205,12 @@ body {
       <span class="mode-count" id="tabWitbCount">0/14</span>
     </button>
     <button class="mode-tab" data-view="garage" role="tab">
-      <span>CLUB GARAGE</span>
+      <span>GARAGE</span>
       <span class="mode-count" id="tabGarageCount">0</span>
+    </button>
+    <button class="mode-tab" data-view="round" role="tab">
+      <span>ROUND</span>
+      <span class="mode-count" id="tabRoundCount">0</span>
     </button>
   </nav>
 
@@ -2121,12 +2250,146 @@ body {
     <div class="chips-wrap" id="catChips" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px"></div>
     <div class="club-grid" id="garageList"></div>
   </main>
+
+  <!-- VIEW 3: ROUND -->
+  <main id="viewRound" class="hidden">
+    <!-- Pre-Round Setup -->
+    <section class="round-card" id="roundSetupCard">
+      <div class="round-sec-title">
+        <span>⛳ 새 라운드 시작</span>
+        <span style="font-size:11px;font-weight:700;color:var(--muted)">날짜 자동 · 실시간 홀 입력</span>
+      </div>
+      <div class="round-grid-2">
+        <div class="field" style="margin-bottom:10px">
+          <label>날짜</label>
+          <input type="date" id="roundDate">
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>티타임</label>
+          <input type="time" id="roundTeeTime">
+        </div>
+      </div>
+      <div class="round-grid-2">
+        <div class="field" style="margin-bottom:10px">
+          <label>권역</label>
+          <select id="roundRegion"></select>
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>구장 선택</label>
+          <select id="roundCourseSelect"></select>
+        </div>
+      </div>
+      <div class="field hidden" id="roundCourseCustomField" style="margin-bottom:10px">
+        <label>구장명 직접 입력</label>
+        <input type="text" id="roundCourseCustom" placeholder="예: 해슬리 나인브릿지 CC">
+      </div>
+      <div class="field" style="margin-bottom:12px">
+        <label>사용할 마이백</label>
+        <select id="roundBagSelect"></select>
+      </div>
+      <button type="button" class="btn primary" id="btnRoundStart" style="width:100%;height:48px;font-size:15px;letter-spacing:0.04em">ROUND START</button>
+    </section>
+
+    <!-- Live 18-Hole Scoring -->
+    <section class="round-card hidden" id="roundActiveCard">
+      <div class="round-sec-title" style="margin-bottom:4px">
+        <span id="roundActiveCourse" style="color:var(--text);font-size:18px">-</span>
+        <span id="roundActiveScoreBadge" style="font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--accent)">E</span>
+      </div>
+      <div id="roundActiveMeta" style="font-size:11.5px;color:var(--muted);margin-bottom:6px"></div>
+      <div class="hole-chips" id="roundHoleChips"></div>
+
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 8px">
+        <div style="font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:28px;font-weight:800;color:var(--text)" id="roundHoleTitle">1H</div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted)" id="roundHoleStatus">미입력</div>
+      </div>
+
+      <div class="hole-par-row" id="roundParRow">
+        <button type="button" class="par-btn" data-par="3">PAR 3</button>
+        <button type="button" class="par-btn" data-par="4">PAR 4</button>
+        <button type="button" class="par-btn" data-par="5">PAR 5</button>
+      </div>
+
+      <div class="stepper-box">
+        <button type="button" class="stepper-btn" id="btnScoreMinus" aria-label="타수 감소">−</button>
+        <div class="stepper-val">
+          <div class="stepper-num" id="roundScoreVal">4</div>
+          <div class="stepper-sub" id="roundScoreLabel">타수 (PAR)</div>
+        </div>
+        <button type="button" class="stepper-btn" id="btnScorePlus" aria-label="타수 증가">+</button>
+      </div>
+
+      <div class="stepper-box" style="padding:8px 12px">
+        <button type="button" class="stepper-btn" id="btnPuttMinus" style="width:44px;height:44px;font-size:22px" aria-label="퍼트 감소">−</button>
+        <div class="stepper-val">
+          <div class="stepper-num" id="roundPuttVal" style="font-size:24px">2</div>
+          <div class="stepper-sub">퍼팅수</div>
+        </div>
+        <button type="button" class="stepper-btn" id="btnPuttPlus" style="width:44px;height:44px;font-size:22px" aria-label="퍼트 증가">+</button>
+      </div>
+
+      <div class="round-grid-2" style="margin-bottom:10px">
+        <div class="stepper-box" style="margin-bottom:0;padding:8px 10px;gap:6px">
+          <button type="button" class="stepper-btn" id="btnPenaltyMinus" style="width:38px;height:38px;font-size:20px" aria-label="패널티 감소">−</button>
+          <div class="stepper-val">
+            <div class="stepper-num" id="roundPenaltyVal" style="font-size:22px">0</div>
+            <div class="stepper-sub">패널티</div>
+          </div>
+          <button type="button" class="stepper-btn" id="btnPenaltyPlus" style="width:38px;height:38px;font-size:20px" aria-label="패널티 증가">+</button>
+        </div>
+        <div class="stepper-box" style="margin-bottom:0;padding:8px 10px;gap:6px">
+          <button type="button" class="stepper-btn" id="btnObMinus" style="width:38px;height:38px;font-size:20px" aria-label="OB 감소">−</button>
+          <div class="stepper-val">
+            <div class="stepper-num" id="roundObVal" style="font-size:22px">0</div>
+            <div class="stepper-sub">OB</div>
+          </div>
+          <button type="button" class="stepper-btn" id="btnObPlus" style="width:38px;height:38px;font-size:20px" aria-label="OB 증가">+</button>
+        </div>
+      </div>
+
+      <div class="round-grid-2" style="margin-bottom:8px">
+        <div class="field" style="margin-bottom:0">
+          <label id="roundFirLabel">페어웨이 (FIR)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="roundFirRow">
+            <button type="button" class="par-btn" data-fir="O" style="height:40px;font-size:15px">O</button>
+            <button type="button" class="par-btn" data-fir="X" style="height:40px;font-size:15px">X</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>그린 적중 (GIR)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="roundGirRow">
+            <button type="button" class="par-btn" data-gir="O" style="height:40px;font-size:15px">O</button>
+            <button type="button" class="par-btn" data-gir="X" style="height:40px;font-size:15px">X</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:12px">
+        <button type="button" class="btn" id="btnRoundPrevHole" style="height:46px">◀ 이전 홀</button>
+        <button type="button" class="btn primary" id="btnRoundNextHole" style="height:46px">저장 & 다음 홀 ▶</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:8px">
+        <button type="button" class="btn danger" id="btnRoundDiscard" style="height:40px;font-size:12.5px">라운드 취소</button>
+        <button type="button" class="btn" id="btnRoundFinish" style="height:40px;font-size:12.5px;border-color:rgba(44,227,154,0.5);color:var(--accent)">라운드 완료 & 저장</button>
+      </div>
+    </section>
+
+    <!-- Completed Round History -->
+    <section class="round-card">
+      <div class="round-sec-title">
+        <span>📋 라운드 기록</span>
+        <span id="roundHistCount" style="font-size:11.5px;color:var(--muted)">0건</span>
+      </div>
+      <div id="roundHistoryList"></div>
+    </section>
+  </main>
 </div>
 
 <!-- Bottom Navigation -->
 <div class="bottom-nav">
   <button class="bnav-btn active" data-view="witb">🎒 WITB</button>
   <button class="bnav-btn" data-view="garage">🧰 GARAGE</button>
+  <button class="bnav-btn" data-view="round">⛳ ROUND</button>
   <button class="bnav-add" id="btnAddBottom" aria-label="클럽 추가">+</button>
 </div>
 
@@ -2825,20 +3088,42 @@ body {
       <button class="sheet-close" data-close="witbShareModal">✕</button>
     </div>
     <div class="sheet-body">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
         <label for="shareGolferName" style="font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap">골퍼 이름</label>
         <input type="text" id="shareGolferName" maxlength="24" placeholder="공유 카드에 표시할 이름 또는 닉네임" style="flex:1;min-width:0;padding:8px 11px;border-radius:10px;border:1px solid var(--line-hi);background:var(--panel-hi);color:var(--text);font-size:13px">
       </div>
+      <div id="shareRoundRow" class="hidden" style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <label for="shareRoundSelect" style="font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap">라운드 포함</label>
+        <select id="shareRoundSelect" style="flex:1;min-width:0;padding:8px 11px;border-radius:10px;border:1px solid var(--line-hi);background:var(--panel-hi);color:var(--text);font-size:12.5px"></select>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="shareModeChips"></div>
       <div id="sharePreviewMeta" style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px;padding:0 2px"></div>
-      <div style="position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid var(--line-hi);background:#0A0E12">
+      <div id="sharePreviewWrap" style="position:relative;width:100%;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid var(--line-hi);background:#0A0E12;cursor:zoom-in" title="탭해서 크게 보기">
         <canvas id="shareCanvas" width="1080" height="1350" style="display:none;width:100%;height:100%"></canvas>
         <img id="sharePreviewImg" alt="공유 카드 미리보기" style="width:100%;height:100%;object-fit:contain;display:block">
+        <div style="position:absolute;right:10px;bottom:10px;padding:4px 9px;border-radius:999px;background:rgba(10,14,18,0.78);border:1px solid rgba(255,255,255,0.18);color:var(--text,#F2F6FA);font-size:11px;font-weight:700;backdrop-filter:blur(6px);pointer-events:none">🔍 크게 보기</div>
       </div>
       <div id="shareCardError" class="hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,107,107,0.45);background:rgba(255,107,107,0.12);color:#FFB3B3;font-size:12px"></div>
     </div>
     <div class="sheet-foot">
       <button type="button" id="btnDownloadSharePng" class="btn primary">이미지 저장 / 공유</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Preview Zoom Modal -->
+<div class="backdrop" id="shareZoomModal" style="background:rgba(4,7,10,0.95);z-index:1200;padding:14px;align-items:center;justify-content:center">
+  <div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+    <div style="width:100%;max-width:680px;display:flex;align-items:center;justify-content:space-between;padding:0 2px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">두 손가락으로 확대 · 바깥 탭 닫기</div>
+      <button type="button" class="sheet-close" id="btnCloseShareZoom" aria-label="확대 닫기" style="background:rgba(255,255,255,0.12);color:var(--text,#F2F6FA)">✕</button>
+    </div>
+    <div id="shareZoomStage" style="flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pinch-zoom pan-x pan-y">
+      <img id="shareZoomImg" alt="공유 카드 크게 보기" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.65);user-select:none;-webkit-user-drag:none">
+    </div>
+    <div style="width:100%;max-width:420px;display:flex;gap:8px">
+      <button type="button" class="btn" id="btnShareZoomClose" style="flex:1">닫기</button>
+      <button type="button" class="btn primary" id="btnShareZoomSave" style="flex:1.4">이미지 저장 / 공유</button>
     </div>
   </div>
 </div>
@@ -3167,12 +3452,16 @@ body {
     });
     $('viewWitb').classList.toggle('hidden', state.view !== 'witb');
     $('viewGarage').classList.toggle('hidden', state.view !== 'garage');
+    if ($('viewRound')) $('viewRound').classList.toggle('hidden', state.view !== 'round');
+    if ($('tabRoundCount')) $('tabRoundCount').textContent = String(loadRounds().length);
 
     if (state.view === 'witb') {
       renderBagsScroll(activeBag);
       renderWitbSlots(activeBag);
-    } else {
+    } else if (state.view === 'garage') {
       renderGarage(activeBag);
+    } else if (state.view === 'round') {
+      renderRoundView();
     }
   }
 
@@ -7494,10 +7783,15 @@ body {
         listStartY = 236;
       }
 
+      const activeRoundObj = isBag ? getSelectedShareRound() : null;
       const footerY = H - 96;
-      const availH = footerY - listStartY - 12;
+      const scorecardH = activeRoundObj ? 236 : 0;
+      const hasOverflowNote = items.length > (isBag ? (activeRoundObj ? 9 : 9) : 11);
+      const overflowH = hasOverflowNote ? 28 : 0;
+      const availH = footerY - listStartY - 12 - scorecardH - overflowH;
+      const rowGap = activeRoundObj ? 7 : 10;
       const maxShow = Math.min(items.length, isBag ? 9 : 11);
-      const rowH = Math.min(92, Math.max(66, Math.floor((availH - (maxShow - 1) * 10) / Math.max(1, maxShow))));
+      const rowH = Math.min(92, Math.max(46, Math.floor((availH - (maxShow - 1) * rowGap) / Math.max(1, maxShow))));
 
       if (!items.length) {
         ctx.fillStyle = '#64748B';
@@ -7508,7 +7802,7 @@ body {
       } else {
         for (let i = 0; i < maxShow; i++) {
           const c = items[i];
-          const y = listStartY + i * (rowH + 10);
+          const y = listStartY + i * (rowH + rowGap);
           ctx.fillStyle = 'rgba(255,255,255,0.045)';
           roundRectPath(ctx, 64, y, W - 128, rowH, 16);
           ctx.fill();
@@ -7559,9 +7853,110 @@ body {
         }
         if (items.length > maxShow) {
           ctx.fillStyle = '#94A3B8';
-          ctx.font = '600 19px Pretendard, sans-serif';
+          ctx.font = '600 16px Pretendard, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`+ 외 ${items.length - maxShow}개 더 있음`, W / 2, listStartY + maxShow * (rowH + 10) + 18);
+          ctx.fillText(`+ 외 ${items.length - maxShow}개 더 있음`, W / 2, listStartY + maxShow * (rowH + rowGap) + 14);
+          ctx.textAlign = 'left';
+        }
+      }
+
+      // Optional Round Scorecard Band
+      if (activeRoundObj) {
+        const scH = 216;
+        const scY = footerY - scH - 14;
+        const scW = W - 128;
+        ctx.fillStyle = 'rgba(13, 20, 28, 0.94)';
+        roundRectPath(ctx, 64, scY, scW, scH, 18);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(44, 227, 154, 0.42)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const rs = calcRoundStats(activeRoundObj);
+        ctx.fillStyle = '#2CE39A';
+        ctx.font = '800 20px "Barlow Condensed", Pretendard, sans-serif';
+        const metaTxt = `${activeRoundObj.date || ''}${activeRoundObj.teeTime ? ' · ' + activeRoundObj.teeTime : ''} · ${activeRoundObj.course || ''}`;
+        ctx.fillText(fitHeaderText(metaTxt, scW - 320), 86, scY + 34);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 21px "JetBrains Mono", monospace';
+        const scoreTxt = `OUT ${rs.outScore || '-'} / IN ${rs.inScore || '-'} · ${rs.totalScore || '-'} (${rs.relStr})`;
+        ctx.fillText(scoreTxt, W - 86, scY + 34);
+        ctx.textAlign = 'left';
+
+        const drawNine = (startIdx, topY, label) => {
+          const cellW = (scW - 108) / 9;
+          ctx.fillStyle = '#64748B';
+          ctx.font = '700 13px "Barlow Condensed", sans-serif';
+          ctx.fillText(label, 86, topY + 16);
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.fillText('PAR', 86, topY + 36);
+          ctx.fillText('SCR', 86, topY + 58);
+          for (let k = 0; k < 9; k++) {
+            const h = (activeRoundObj.holes || [])[startIdx + k] || { par: 4, score: null };
+            const cx = 136 + k * cellW + cellW / 2;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.fillText(String(startIdx + k + 1), cx, topY + 16);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 12px "JetBrains Mono", monospace';
+            ctx.fillText(String(h.par || 4), cx, topY + 36);
+            let sColor = '#F1F5F9';
+            if (typeof h.score === 'number') {
+              const d = h.score - (h.par || 4);
+              if (d <= -2) sColor = '#F5C85B';
+              else if (d === -1) sColor = '#2CE39A';
+              else if (d === 1) sColor = '#FDBA74';
+              else if (d >= 2) sColor = '#FCA5A5';
+            }
+            ctx.fillStyle = sColor;
+            ctx.font = '800 15px "JetBrains Mono", monospace';
+            const scText = typeof h.score === 'number' ? String(h.score) : '-';
+            if (typeof h.score === 'number') {
+              const d = h.score - (h.par || 4);
+              const symY = topY + 53;
+              ctx.save();
+              ctx.strokeStyle = sColor;
+              ctx.lineWidth = 1.6;
+              if (d <= -2) {
+                ctx.beginPath(); ctx.arc(cx, symY, 12, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx, symY, 9, 0, Math.PI * 2); ctx.stroke();
+              } else if (d === -1) {
+                ctx.beginPath(); ctx.arc(cx, symY, 11, 0, Math.PI * 2); ctx.stroke();
+              } else if (d === 1) {
+                ctx.strokeRect(cx - 10, symY - 10, 20, 20);
+              } else if (d >= 2) {
+                ctx.strokeRect(cx - 12, symY - 12, 24, 24);
+                ctx.strokeRect(cx - 9, symY - 9, 18, 18);
+              }
+              ctx.restore();
+            }
+            ctx.fillText(scText, cx, topY + 58);
+          }
+          ctx.textAlign = 'left';
+        };
+        drawNine(0, scY + 46, 'OUT');
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(86, scY + 114, scW - 44, 1);
+        drawNine(9, scY + 118, 'IN');
+
+        // Dedicated bottom stats strip with clean divider
+        const statParts = [];
+        if (rs.totalPutts) statParts.push(`PUTT ${rs.totalPutts}`);
+        if (rs.firTotal) statParts.push(`FIR ${rs.firHit}/${rs.firTotal} (${Math.round(rs.firHit * 100 / rs.firTotal)}%)`);
+        if (rs.girTotal) statParts.push(`GIR ${rs.girHit}/${rs.girTotal} (${Math.round(rs.girHit * 100 / rs.girTotal)}%)`);
+        if (rs.totalPen) statParts.push(`PEN ${rs.totalPen}`);
+        if (rs.totalOb) statParts.push(`OB ${rs.totalOb}`);
+        if (statParts.length) {
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fillRect(86, scY + 184, scW - 44, 1);
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '700 13px "JetBrains Mono", Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(statParts.join('   ·   '), W / 2, scY + 206);
           ctx.textAlign = 'left';
         }
       }
@@ -7643,9 +8038,35 @@ body {
     shareScope = 'BAG';
     shareSelectedCats = [];
     $('shareGolferName').value = localStorage.getItem('witb_golfer_name') || '';
+    renderShareRoundSelect();
     renderShareModeChips();
     openModal('witbShareModal');
     drawShareCard();
+  });
+  const shareRoundSel = $('shareRoundSelect');
+  if (shareRoundSel) shareRoundSel.addEventListener('change', () => drawShareCard());
+  const openShareZoom = () => {
+    const srcImg = $('sharePreviewImg');
+    const zoomImg = $('shareZoomImg');
+    if (!srcImg || !zoomImg || !srcImg.src) return;
+    zoomImg.src = srcImg.src;
+    openModal('shareZoomModal');
+  };
+  const closeShareZoom = () => closeModal('shareZoomModal');
+  const sharePreviewWrap = $('sharePreviewWrap');
+  if (sharePreviewWrap) sharePreviewWrap.addEventListener('click', openShareZoom);
+  const btnCloseShareZoom = $('btnCloseShareZoom');
+  if (btnCloseShareZoom) btnCloseShareZoom.addEventListener('click', closeShareZoom);
+  const btnShareZoomClose = $('btnShareZoomClose');
+  if (btnShareZoomClose) btnShareZoomClose.addEventListener('click', closeShareZoom);
+  const btnShareZoomSave = $('btnShareZoomSave');
+  if (btnShareZoomSave) btnShareZoomSave.addEventListener('click', () => {
+    const saveBtn = $('btnDownloadSharePng');
+    if (saveBtn) saveBtn.click();
+  });
+  const shareZoomStage = $('shareZoomStage');
+  if (shareZoomStage) shareZoomStage.addEventListener('click', (e) => {
+    if (e.target === shareZoomStage) closeShareZoom();
   });
   $('btnDownloadSharePng').addEventListener('click', () => {
     const errEl = $('shareCardError');
@@ -7702,13 +8123,384 @@ body {
     openModal('backupModal');
   });
 
+  // ====== ROUND TRACKING MODULE (v1) ======
+  const ROUNDS_KEY = 'mcg_rounds';
+  const ACTIVE_ROUND_KEY = 'mcg_active_round';
+  const KOREA_COURSE_DB = {
+    '경기 남부': ['한원CC', '태광CC', '화산CC', '수원CC', '안양CC', '남부CC', '레이크사이드CC', '해슬리 나인브릿지', '페럼클럽', '렉스필드CC', '블루헤런GC', '지산CC', '기흥CC', '88CC', '골드CC', '코리아CC', '써닝포인트CC'],
+    '경기 북부·동부': ['가평 베네스트', '프리스틴밸리GC', '아난티 클럽 서울', '마이다스밸리', '휘슬링락CC', '서원밸리CC', '서원힐스', '송추CC', '베어크리크 포천', '포천힐스CC', '일동레이크GC', '파주CC', '레이크우드CC', '뉴코리아CC'],
+    '경기 서부·인천': ['스카이72(클럽72)', '잭 니클라우스 GC', '송도 베어즈베스트', '인천그랜드CC', '드림파크CC', '아일랜드CC', '솔트베이GC', '제일CC', '안산CC'],
+    '강원': ['제이드팰리스GC', '웰리힐리CC', '오크밸리CC', '파인리즈리조트', '설악썬밸리', '알펜시아CC', '하이원CC', '더플레이어스GC', '홍천 비발디파크'],
+    '충청': ['우정힐스CC', '천안상록CC', '세종필드GC', '금강CC', '레인보우힐스CC', '일죽 썬밸리', '블랙스톤 이천', '대호단양CC', '마론뉴데이CC'],
+    '영남': ['동래베네스트', '부산CC', '아시아드CC', '베이사이드GC', '롯데스카이힐 김해', '인터불고 경산', '대구CC', '블루원 디아너스', '남해 사우스케이프'],
+    '호남': ['무안CC', '광주CC', '화순CC', '승주CC', '파인비치GL', '군산CC', '전주샹그릴라CC', '드래곤레이크CC'],
+    '제주': ['나인브릿지', '핀크스GC', '테디밸리GC', '롯데스카이힐 제주', '블랙스톤 제주', '오라CC', '사이프러스GC', '엘리시안 제주', '스프링데일CC']
+  };
+  let roundHoleIdx = 0;
+
+  function loadRounds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(ROUNDS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+  function saveRounds(arr) {
+    localStorage.setItem(ROUNDS_KEY, JSON.stringify(arr));
+    if ($('tabRoundCount')) $('tabRoundCount').textContent = String(arr.length);
+  }
+  function loadActiveRound() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(ACTIVE_ROUND_KEY) || 'null');
+      return obj && Array.isArray(obj.holes) ? obj : null;
+    } catch { return null; }
+  }
+  function saveActiveRound(obj) {
+    if (!obj) localStorage.removeItem(ACTIVE_ROUND_KEY);
+    else localStorage.setItem(ACTIVE_ROUND_KEY, JSON.stringify(obj));
+  }
+  function calcRoundStats(round) {
+    const holes = (round && Array.isArray(round.holes)) ? round.holes : [];
+    let outScore = 0, outPar = 0, inScore = 0, inPar = 0, totalPutts = 0, played = 0;
+    let totalPen = 0, totalOb = 0, firHit = 0, firTotal = 0, girHit = 0, girTotal = 0;
+    holes.forEach((h, i) => {
+      if (h && typeof h.score === 'number') {
+        played++;
+        const p = Number(h.par) || 4;
+        if (i < 9) { outScore += h.score; outPar += p; }
+        else { inScore += h.score; inPar += p; }
+        if (typeof h.putts === 'number') totalPutts += h.putts;
+        if (typeof h.penalty === 'number') totalPen += h.penalty;
+        if (typeof h.ob === 'number') totalOb += h.ob;
+        if (p !== 3 && (h.fir === 'O' || h.fir === 'X')) {
+          firTotal++;
+          if (h.fir === 'O') firHit++;
+        }
+        if (h.gir === 'O' || h.gir === 'X') {
+          girTotal++;
+          if (h.gir === 'O') girHit++;
+        }
+      }
+    });
+    const totalScore = outScore + inScore;
+    const totalPar = outPar + inPar;
+    const diff = totalScore - totalPar;
+    const relStr = played === 0 ? 'E' : (diff === 0 ? 'E' : (diff > 0 ? `+${diff}` : String(diff)));
+    return { outScore, outPar, inScore, inPar, totalScore, totalPar, diff, relStr, played, totalPutts, totalPen, totalOb, firHit, firTotal, girHit, girTotal };
+  }
+  function getHoleScoreLabel(score, par) {
+    if (typeof score !== 'number') return { cls: '', label: '미입력' };
+    const d = score - par;
+    if (d <= -2) return { cls: 'eagle', label: d === -2 ? 'EAGLE' : `ALBATROSS (${d})` };
+    if (d === -1) return { cls: 'birdie', label: 'BIRDIE (-1)' };
+    if (d === 0) return { cls: 'par', label: 'PAR (E)' };
+    if (d === 1) return { cls: 'bogey', label: 'BOGEY (+1)' };
+    return { cls: 'double', label: d === 2 ? 'DOUBLE (+2)' : `+${d}` };
+  }
+  function initRoundFormDefaults() {
+    const dEl = $('roundDate');
+    if (dEl && !dEl.value) {
+      const now = new Date();
+      dEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    const tEl = $('roundTeeTime');
+    if (tEl && !tEl.value) {
+      const now = new Date();
+      const mins = Math.ceil(now.getMinutes() / 10) * 10;
+      const dt = new Date(now.getTime() + (mins - now.getMinutes()) * 60000);
+      tEl.value = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+    }
+    const regEl = $('roundRegion');
+    if (regEl && !regEl.options.length) {
+      regEl.innerHTML = Object.keys(KOREA_COURSE_DB).map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('') +
+        '<option value="__CUSTOM__">직접 입력</option>';
+      syncRoundCourseOptions();
+    }
+    const bagEl = $('roundBagSelect');
+    if (bagEl) {
+      const active = getActiveBag();
+      bagEl.innerHTML = state.bags.map(b => `<option value="${esc(b.id)}" ${active && b.id === active.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+    }
+  }
+  function syncRoundCourseOptions() {
+    const regEl = $('roundRegion');
+    const cEl = $('roundCourseSelect');
+    const customField = $('roundCourseCustomField');
+    if (!regEl || !cEl) return;
+    if (regEl.value === '__CUSTOM__') {
+      cEl.innerHTML = '<option value="__CUSTOM__">직접 입력</option>';
+      cEl.value = '__CUSTOM__';
+      if (customField) customField.classList.remove('hidden');
+      return;
+    }
+    const list = KOREA_COURSE_DB[regEl.value] || [];
+    cEl.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+      '<option value="__CUSTOM__">직접 입력</option>';
+    if (customField) customField.classList.add('hidden');
+  }
+  function renderActiveRoundCard(active) {
+    const card = $('roundActiveCard');
+    const setup = $('roundSetupCard');
+    if (!card || !setup) return;
+    if (!active) {
+      card.classList.add('hidden');
+      setup.classList.remove('hidden');
+      return;
+    }
+    setup.classList.add('hidden');
+    card.classList.remove('hidden');
+    const st = calcRoundStats(active);
+    const bagObj = state.bags.find(b => b.id === active.bagId);
+    $('roundActiveCourse').textContent = active.course || '라운드 진행 중';
+    $('roundActiveScoreBadge').textContent = st.played ? `${st.totalScore} (${st.relStr})` : '0H';
+    $('roundActiveMeta').textContent = `${active.date || ''}${active.teeTime ? ' · ' + active.teeTime : ''}${bagObj ? ' · ' + bagObj.name : ''} · ${st.played}/18H`;
+
+    const chips = $('roundHoleChips');
+    chips.innerHTML = active.holes.map((h, i) => {
+      const info = getHoleScoreLabel(h.score, h.par || 4);
+      const sym = typeof h.score === 'number'
+        ? (info.cls === 'eagle' ? '◎' : (info.cls === 'birdie' ? '○' : (info.cls === 'bogey' ? '□' : (info.cls === 'double' ? '▣' : ''))))
+        : '';
+      return `<button type="button" class="hole-chip ${info.cls} ${i === roundHoleIdx ? 'active' : ''}" data-hole="${i}"><span>${i + 1}${sym ? `<span style="margin-left:1px;font-size:9px">${sym}</span>` : 'H'}</span><span>${typeof h.score === 'number' ? `${h.par || 4}/${h.score}` : '-'}</span></button>`;
+    }).join('');
+    chips.querySelectorAll('.hole-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        roundHoleIdx = Number(btn.dataset.hole);
+        renderActiveRoundCard(loadActiveRound());
+      });
+    });
+
+    const hole = active.holes[roundHoleIdx] || { par: 4, score: null, putts: 2, penalty: 0, ob: 0, fir: '', gir: '' };
+    const par = Number(hole.par) || 4;
+    const displayScore = typeof hole.score === 'number' ? hole.score : par;
+    const displayPutts = typeof hole.putts === 'number' ? hole.putts : 2;
+    const displayPen = typeof hole.penalty === 'number' ? hole.penalty : 0;
+    const displayOb = typeof hole.ob === 'number' ? hole.ob : 0;
+    $('roundHoleTitle').textContent = `${roundHoleIdx + 1}H`;
+    $('roundHoleStatus').textContent = typeof hole.score === 'number' ? '입력됨' : '미입력 (탭하여 저장)';
+    document.querySelectorAll('#roundParRow .par-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.par) === par);
+    });
+    const sColorMap = { eagle: '#F5C85B', birdie: '#2CE39A', par: '#F1F5F9', bogey: '#FB923C', double: '#F87171' };
+    const sInfo = getHoleScoreLabel(displayScore, par);
+    const scoreColor = sColorMap[sInfo.cls] || '#F1F5F9';
+    $('roundScoreVal').textContent = String(displayScore);
+    $('roundScoreVal').style.color = scoreColor;
+    $('roundScoreLabel').textContent = `타수 · ${sInfo.label}`;
+    $('roundScoreLabel').style.color = sInfo.cls === 'par' ? 'var(--muted)' : scoreColor;
+    $('roundPuttVal').textContent = String(displayPutts);
+    if ($('roundPenaltyVal')) $('roundPenaltyVal').textContent = String(displayPen);
+    if ($('roundObVal')) $('roundObVal').textContent = String(displayOb);
+    if ($('roundFirLabel')) $('roundFirLabel').textContent = par === 3 ? '페어웨이 (PAR 3 제외)' : '페어웨이 (FIR)';
+    document.querySelectorAll('#roundFirRow .par-btn').forEach(b => {
+      b.classList.toggle('active', par !== 3 && hole.fir === b.dataset.fir);
+      b.disabled = par === 3;
+      b.style.opacity = par === 3 ? '0.4' : '1';
+    });
+    document.querySelectorAll('#roundGirRow .par-btn').forEach(b => {
+      b.classList.toggle('active', hole.gir === b.dataset.gir);
+    });
+    $('btnRoundNextHole').textContent = roundHoleIdx === 17 ? '저장 (마지막 홀)' : '저장 & 다음 홀 ▶';
+  }
+  function renderRoundHistory() {
+    const list = loadRounds();
+    if ($('roundHistCount')) $('roundHistCount').textContent = `${list.length}건`;
+    const el = $('roundHistoryList');
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:18px 8px">아직 완료된 라운드가 없어요.<br>위에서 날짜·구장·티타임 고르고 <b>ROUND START</b>!</div>';
+      return;
+    }
+    el.innerHTML = list.map(r => {
+      const st = calcRoundStats(r);
+      const bagObj = state.bags.find(b => b.id === r.bagId);
+      return `<div class="round-hist-item">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px">
+          <div style="font-size:15px;font-weight:800;color:var(--text)">${esc(r.course || '')}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:800;color:var(--accent)">${st.totalScore} (${st.relStr})</div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${esc(r.date || '')}${r.teeTime ? ' · ' + esc(r.teeTime) : ''}${bagObj ? ' · ' + esc(bagObj.name) : ''} · OUT ${st.outScore || '-'} / IN ${st.inScore || '-'}${st.totalPutts ? ' · ' + st.totalPutts + 'P' : ''}</div>
+        <div style="font-size:11px;color:#94A3B8;margin-top:2px;font-family:'JetBrains Mono',Pretendard,sans-serif">${[
+          st.firTotal ? `FIR ${st.firHit}/${st.firTotal} (${Math.round(st.firHit * 100 / st.firTotal)}%)` : '',
+          st.girTotal ? `GIR ${st.girHit}/${st.girTotal} (${Math.round(st.girHit * 100 / st.girTotal)}%)` : '',
+          st.totalPen ? `PEN ${st.totalPen}` : '',
+          st.totalOb ? `OB ${st.totalOb}` : ''
+        ].filter(Boolean).join(' · ')}</div>
+        <div style="display:flex;gap:8px;margin-top:9px">
+          <button type="button" class="btn primary" style="flex:1.4;height:36px;font-size:12px" data-share-round="${esc(r.id)}">공유 카드 만들기</button>
+          <button type="button" class="btn danger" style="flex:0.7;height:36px;font-size:12px" data-del-round="${esc(r.id)}">삭제</button>
+        </div>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('[data-share-round]').forEach(b => {
+      b.addEventListener('click', () => {
+        const rid = b.dataset.shareRound;
+        const r = loadRounds().find(x => x.id === rid);
+        if (r && r.bagId && state.bags.some(bg => bg.id === r.bagId)) {
+          state.activeBagId = r.bagId;
+        }
+        shareScope = 'BAG';
+        shareSelectedCats = [];
+        $('shareGolferName').value = localStorage.getItem('witb_golfer_name') || '';
+        renderShareRoundSelect(rid);
+        renderShareModeChips();
+        openModal('witbShareModal');
+        drawShareCard();
+      });
+    });
+    el.querySelectorAll('[data-del-round]').forEach(b => {
+      b.addEventListener('click', () => {
+        const next = loadRounds().filter(x => x.id !== b.dataset.delRound);
+        saveRounds(next);
+        renderRoundHistory();
+        toast('라운드 기록을 삭제했어요');
+      });
+    });
+  }
+  function renderRoundView() {
+    initRoundFormDefaults();
+    renderActiveRoundCard(loadActiveRound());
+    renderRoundHistory();
+  }
+  function renderShareRoundSelect(preselectId) {
+    const row = $('shareRoundRow');
+    const sel = $('shareRoundSelect');
+    if (!row || !sel) return;
+    const list = loadRounds();
+    if (!list.length) {
+      row.classList.add('hidden');
+      sel.innerHTML = '';
+      return;
+    }
+    row.classList.remove('hidden');
+    sel.innerHTML = '<option value="">포함 안 함</option>' + list.map(r => {
+      const st = calcRoundStats(r);
+      return `<option value="${esc(r.id)}" ${preselectId === r.id ? 'selected' : ''}>${esc(r.date || '')} · ${esc(r.course || '')} (${st.totalScore})</option>`;
+    }).join('');
+  }
+  function getSelectedShareRound() {
+    const sel = $('shareRoundSelect');
+    if (!sel || !sel.value) return null;
+    return loadRounds().find(r => r.id === sel.value) || null;
+  }
+
+  if ($('roundRegion')) $('roundRegion').addEventListener('change', syncRoundCourseOptions);
+  if ($('roundCourseSelect')) $('roundCourseSelect').addEventListener('change', () => {
+    const cf = $('roundCourseCustomField');
+    if (cf) cf.classList.toggle('hidden', $('roundCourseSelect').value !== '__CUSTOM__');
+  });
+  if ($('btnRoundStart')) $('btnRoundStart').addEventListener('click', () => {
+    const date = $('roundDate').value;
+    const teeTime = $('roundTeeTime').value;
+    const reg = $('roundRegion').value;
+    const cSel = $('roundCourseSelect').value;
+    const course = (reg === '__CUSTOM__' || cSel === '__CUSTOM__')
+      ? ($('roundCourseCustom').value || '').trim()
+      : cSel;
+    if (!course) { toast('구장을 선택하거나 직접 입력해 주세요'); return; }
+    const bagId = $('roundBagSelect').value || (getActiveBag()?.id || '');
+    const holes = Array.from({ length: 18 }, () => ({ par: 4, score: null, putts: 2, penalty: 0, ob: 0, fir: '', gir: '' }));
+    const active = { id: 'r_' + Date.now(), date, teeTime, region: reg, course, bagId, holes, createdAt: new Date().toISOString() };
+    roundHoleIdx = 0;
+    saveActiveRound(active);
+    renderActiveRoundCard(active);
+    toast(`${course} 라운드를 시작했어요!`);
+  });
+  document.querySelectorAll('#roundParRow .par-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const a = loadActiveRound();
+      if (!a) return;
+      const p = Number(btn.dataset.par);
+      a.holes[roundHoleIdx].par = p;
+      if (typeof a.holes[roundHoleIdx].score !== 'number') a.holes[roundHoleIdx].score = p;
+      saveActiveRound(a);
+      renderActiveRoundCard(a);
+    });
+  });
+  const bumpHole = (field, delta, minV, maxV) => {
+    const a = loadActiveRound();
+    if (!a) return;
+    const h = a.holes[roundHoleIdx];
+    const fallback = field === 'score' ? (h.par || 4) : (field === 'putts' ? 2 : 0);
+    const base = typeof h[field] === 'number' ? h[field] : fallback;
+    const next = Math.max(minV, Math.min(maxV, base + delta));
+    const applied = next - base;
+    h[field] = next;
+    if (applied !== 0 && (field === 'penalty' || field === 'ob')) {
+      const curScore = typeof h.score === 'number' ? h.score : (h.par || 4);
+      h.score = Math.max(1, Math.min(15, curScore + applied));
+    }
+    saveActiveRound(a);
+    renderActiveRoundCard(a);
+  };
+  if ($('btnScoreMinus')) $('btnScoreMinus').addEventListener('click', () => bumpHole('score', -1, 1, 15));
+  if ($('btnScorePlus')) $('btnScorePlus').addEventListener('click', () => bumpHole('score', 1, 1, 15));
+  if ($('btnPuttMinus')) $('btnPuttMinus').addEventListener('click', () => bumpHole('putts', -1, 0, 8));
+  if ($('btnPuttPlus')) $('btnPuttPlus').addEventListener('click', () => bumpHole('putts', 1, 0, 8));
+  if ($('btnPenaltyMinus')) $('btnPenaltyMinus').addEventListener('click', () => bumpHole('penalty', -1, 0, 5));
+  if ($('btnPenaltyPlus')) $('btnPenaltyPlus').addEventListener('click', () => bumpHole('penalty', 1, 0, 5));
+  if ($('btnObMinus')) $('btnObMinus').addEventListener('click', () => bumpHole('ob', -1, 0, 5));
+  if ($('btnObPlus')) $('btnObPlus').addEventListener('click', () => bumpHole('ob', 1, 0, 5));
+  document.querySelectorAll('#roundFirRow .par-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const a = loadActiveRound();
+      if (!a) return;
+      const h = a.holes[roundHoleIdx];
+      if ((Number(h.par) || 4) === 3) return;
+      h.fir = h.fir === btn.dataset.fir ? '' : btn.dataset.fir;
+      saveActiveRound(a);
+      renderActiveRoundCard(a);
+    });
+  });
+  document.querySelectorAll('#roundGirRow .par-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const a = loadActiveRound();
+      if (!a) return;
+      const h = a.holes[roundHoleIdx];
+      h.gir = h.gir === btn.dataset.gir ? '' : btn.dataset.gir;
+      saveActiveRound(a);
+      renderActiveRoundCard(a);
+    });
+  });
+  if ($('btnRoundPrevHole')) $('btnRoundPrevHole').addEventListener('click', () => {
+    if (roundHoleIdx > 0) { roundHoleIdx--; renderActiveRoundCard(loadActiveRound()); }
+  });
+  if ($('btnRoundNextHole')) $('btnRoundNextHole').addEventListener('click', () => {
+    const a = loadActiveRound();
+    if (!a) return;
+    const h = a.holes[roundHoleIdx];
+    if (typeof h.score !== 'number') h.score = h.par || 4;
+    if (typeof h.putts !== 'number') h.putts = 2;
+    saveActiveRound(a);
+    if (roundHoleIdx < 17) roundHoleIdx++;
+    renderActiveRoundCard(a);
+  });
+  if ($('btnRoundDiscard')) $('btnRoundDiscard').addEventListener('click', () => {
+    saveActiveRound(null);
+    renderActiveRoundCard(null);
+    toast('진행 중 라운드를 취소했어요');
+  });
+  if ($('btnRoundFinish')) $('btnRoundFinish').addEventListener('click', () => {
+    const a = loadActiveRound();
+    if (!a) return;
+    const st = calcRoundStats(a);
+    if (!st.played) { toast('최소 1개 홀 이상 입력해 주세요'); return; }
+    const list = loadRounds();
+    list.unshift({ ...a, finishedAt: new Date().toISOString() });
+    saveRounds(list);
+    saveActiveRound(null);
+    renderRoundView();
+    toast(`${a.course} (${st.totalScore}타) 기록 저장 완료!`);
+  });
+  // ====== END ROUND TRACKING MODULE ======
+
   $('btnExportJson').addEventListener('click', () => {
     const payload = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       golferName: localStorage.getItem('witb_golfer_name') || '',
       bags: state.bags,
-      clubs: state.clubs
+      clubs: state.clubs,
+      rounds: loadRounds()
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -7733,6 +8525,9 @@ body {
         if (typeof data.golferName === 'string') {
           if (data.golferName.trim()) localStorage.setItem('witb_golfer_name', data.golferName.trim());
           else localStorage.removeItem('witb_golfer_name');
+        }
+        if (Array.isArray(data.rounds)) {
+          saveRounds(data.rounds);
         }
         data.clubs.forEach(c => {
           if (c && c.id) localStorage.setItem(CLUB_PREFIX + c.id, JSON.stringify(c));
