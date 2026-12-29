@@ -1644,12 +1644,15 @@ body {
 }
 .active-bag-banner strong { color: var(--accent); }
 
-/* Bottom Floating Nav */
+/* Bottom Floating Nav (auto-shows on scroll down) */
 .bottom-nav {
   position: fixed;
   left: 50%;
   bottom: calc(10px + var(--safe-b));
-  transform: translateX(-50%);
+  transform: translate(-50%, 115%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.22s ease;
   width: min(420px, calc(100% - 24px));
   background: rgba(15, 21, 28, 0.94);
   backdrop-filter: blur(14px);
@@ -1662,6 +1665,11 @@ body {
   gap: 6px;
   box-shadow: 0 12px 32px rgba(0,0,0,0.48);
   z-index: 40;
+}
+.bottom-nav.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
 }
 .bnav-btn {
   height: 46px;
@@ -8559,6 +8567,14 @@ body {
     });
   });
   $('btnAddTop').addEventListener('click', () => openClubModal(null, state.view === 'garage' && state.garageCat !== 'ALL' ? state.garageCat : undefined));
+  // Auto-show bottom nav only after scrolling down
+  const updateBottomNavVisibility = () => {
+    const bnav = document.querySelector('.bottom-nav');
+    if (!bnav) return;
+    bnav.classList.toggle('visible', window.scrollY > 120);
+  };
+  window.addEventListener('scroll', updateBottomNavVisibility, { passive: true });
+  updateBottomNavVisibility();
   $('garageSearch').addEventListener('input', e => {
     state.search = e.target.value;
     renderGarage(getActiveBag());
