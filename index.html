@@ -8117,7 +8117,7 @@ body {
       a.click();
       a.remove();
       if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 5000);
-      toast('공유 / 저장 시트를 열었어요');
+      showToast('공유 / 저장 시트를 열었어요');
     };
     const canvas = $('shareCanvas');
     if (shareLastBlob) {
@@ -8449,7 +8449,7 @@ body {
         if (!r) return;
         const curActive = loadActiveRound();
         if (curActive && !curActive._editing && curActive.id !== rid) {
-          toast('진행 중인 라운드를 먼저 완료하거나 취소해 주세요');
+          showToast('진행 중인 라운드를 먼저 완료하거나 취소해 주세요');
           return;
         }
         const copy = JSON.parse(JSON.stringify(r));
@@ -8460,7 +8460,7 @@ body {
         renderActiveRoundCard(copy);
         const card = $('roundActiveCard');
         if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        toast(`${r.course || '라운드'} 기록을 수정 모드로 열었어요`);
+        showToast(`${r.course || '라운드'} 기록을 수정 모드로 열었어요`);
       });
     });
     el.querySelectorAll('[data-share-round]').forEach(b => {
@@ -8484,7 +8484,7 @@ body {
         const next = loadRounds().filter(x => x.id !== b.dataset.delRound);
         saveRounds(next);
         renderRoundHistory();
-        toast('라운드 기록을 삭제했어요');
+        showToast('라운드 기록을 삭제했어요');
       });
     });
   }
@@ -8528,7 +8528,7 @@ body {
     const course = (reg === '__CUSTOM__' || cSel === '__CUSTOM__')
       ? ($('roundCourseCustom').value || '').trim()
       : cSel;
-    if (!course) { toast('구장을 선택하거나 직접 입력해 주세요'); return; }
+    if (!course) { showToast('구장을 선택하거나 직접 입력해 주세요'); return; }
     const bagId = $('roundBagSelect').value || (getActiveBag()?.id || '');
     const holes = Array.from({ length: 18 }, () => ({ par: 4, score: null, putts: 2, penalty: 0, ob: 0, fir: '', gir: '' }));
     const active = { id: 'r_' + Date.now(), date, teeTime, region: reg, course, bagId, holes, createdAt: new Date().toISOString() };
@@ -8536,7 +8536,7 @@ body {
     roundMetaOpen = false;
     saveActiveRound(active);
     renderActiveRoundCard(active);
-    toast(`${course} 라운드를 시작했어요!`);
+    showToast(`${course} 라운드를 시작했어요!`);
   });
   document.querySelectorAll('#roundParRow .par-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -8635,13 +8635,13 @@ body {
     roundMetaOpen = false;
     saveActiveRound(null);
     renderActiveRoundCard(null);
-    toast(wasEditing ? '라운드 수정을 취소했어요' : '진행 중 라운드를 취소했어요');
+    showToast(wasEditing ? '라운드 수정을 취소했어요' : '진행 중 라운드를 취소했어요');
   });
   if ($('btnRoundFinish')) $('btnRoundFinish').addEventListener('click', () => {
     const a = loadActiveRound();
     if (!a) return;
     const st = calcRoundStats(a);
-    if (!st.played) { toast('최소 1개 홀 이상 입력해 주세요'); return; }
+    if (!st.played) { showToast('최소 1개 홀 이상 입력해 주세요'); return; }
     const list = loadRounds();
     const { _editing, ...clean } = a;
     if (_editing) {
@@ -8655,14 +8655,14 @@ body {
       roundMetaOpen = false;
       saveActiveRound(null);
       renderRoundView();
-      toast(`${clean.course} (${st.totalScore}타) 수정 저장 완료!`);
+      showToast(`${clean.course} (${st.totalScore}타) 수정 저장 완료!`);
     } else {
       list.unshift({ ...clean, finishedAt: new Date().toISOString() });
       saveRounds(list);
       roundMetaOpen = false;
       saveActiveRound(null);
       renderRoundView();
-      toast(`${clean.course} (${st.totalScore}타) 기록 저장 완료!`);
+      showToast(`${clean.course} (${st.totalScore}타) 기록 저장 완료!`);
     }
   });
   // ====== END ROUND TRACKING MODULE ======
