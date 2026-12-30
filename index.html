@@ -2306,7 +2306,36 @@ body {
         <span id="roundActiveCourse" style="color:var(--text);font-size:18px">-</span>
         <span id="roundActiveScoreBadge" style="font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--accent)">E</span>
       </div>
-      <div id="roundActiveMeta" style="font-size:11.5px;color:var(--muted);margin-bottom:6px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+        <div id="roundActiveMeta" style="font-size:11.5px;color:var(--muted);min-width:0"></div>
+        <button type="button" class="btn" id="btnToggleRoundMeta" style="height:26px;padding:0 10px;font-size:11px;flex-shrink:0">정보 수정</button>
+      </div>
+      <div id="roundMetaEditBox" class="hidden" style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+          <div class="field" style="margin:0">
+            <label for="editRoundDate" style="font-size:11px">날짜</label>
+            <input type="date" id="editRoundDate" style="height:36px;font-size:12.5px">
+          </div>
+          <div class="field" style="margin:0">
+            <label for="editRoundTeeTime" style="font-size:11px">티타임</label>
+            <input type="time" id="editRoundTeeTime" style="height:36px;font-size:12.5px">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px">
+          <div class="field" style="margin:0">
+            <label for="editRoundRegion" style="font-size:11px">권역</label>
+            <select id="editRoundRegion" style="height:36px;font-size:12.5px"></select>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="editRoundCourseSelect" style="font-size:11px">구장</label>
+            <select id="editRoundCourseSelect" style="height:36px;font-size:12.5px"></select>
+          </div>
+        </div>
+        <div class="field hidden" id="editRoundCourseCustomField" style="margin:8px 0 0">
+          <label for="editRoundCourseCustom" style="font-size:11px">구장 직접 입력</label>
+          <input type="text" id="editRoundCourseCustom" placeholder="예: 남서울CC" style="height:36px;font-size:12.5px">
+        </div>
+      </div>
       <div class="hole-chips" id="roundHoleChips"></div>
 
       <div style="display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 8px">
@@ -8246,6 +8275,70 @@ body {
       '<option value="__CUSTOM__">직접 입력</option>';
     if (customField) customField.classList.add('hidden');
   }
+  let roundMetaOpen = false;
+  function syncEditRoundCourseOptions(selectedCourse) {
+    const regEl = $('editRoundRegion');
+    const cEl = $('editRoundCourseSelect');
+    const cf = $('editRoundCourseCustomField');
+    const cIn = $('editRoundCourseCustom');
+    if (!regEl || !cEl) return;
+    if (regEl.value === '__CUSTOM__') {
+      cEl.innerHTML = '<option value="__CUSTOM__">직접 입력</option>';
+      cEl.value = '__CUSTOM__';
+      if (cf) cf.classList.remove('hidden');
+      if (cIn && typeof selectedCourse === 'string') cIn.value = selectedCourse;
+      return;
+    }
+    const list = KOREA_COURSE_DB[regEl.value] || [];
+    cEl.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+      '<option value="__CUSTOM__">직접 입력</option>';
+    if (typeof selectedCourse === 'string' && selectedCourse) {
+      if (list.includes(selectedCourse)) {
+        cEl.value = selectedCourse;
+        if (cf) cf.classList.add('hidden');
+      } else {
+        cEl.value = '__CUSTOM__';
+        if (cf) cf.classList.remove('hidden');
+        if (cIn) cIn.value = selectedCourse;
+      }
+    } else {
+      if (cf) cf.classList.add('hidden');
+    }
+  }
+  function populateRoundMetaEditor(active) {
+    const regEl = $('editRoundRegion');
+    if (!regEl || !active) return;
+    const keys = Object.keys(KOREA_COURSE_DB);
+    regEl.innerHTML = keys.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('') +
+      '<option value="__CUSTOM__">직접 입력</option>';
+    let matchedRegion = active.region && (keys.includes(active.region) || active.region === '__CUSTOM__') ? active.region : '';
+    if (!matchedRegion && active.course) {
+      matchedRegion = keys.find(k => (KOREA_COURSE_DB[k] || []).includes(active.course)) || '__CUSTOM__';
+    }
+    regEl.value = matchedRegion || keys[0] || '__CUSTOM__';
+    if ($('editRoundDate')) $('editRoundDate').value = active.date || '';
+    if ($('editRoundTeeTime')) $('editRoundTeeTime').value = active.teeTime || '';
+    syncEditRoundCourseOptions(active.course || '');
+  }
+  function applyRoundMetaFromEditor() {
+    const a = loadActiveRound();
+    if (!a) return;
+    const dateVal = $('editRoundDate') ? $('editRoundDate').value : a.date;
+    const timeVal = $('editRoundTeeTime') ? $('editRoundTeeTime').value : a.teeTime;
+    const regVal = $('editRoundRegion') ? $('editRoundRegion').value : a.region;
+    const cSelVal = $('editRoundCourseSelect') ? $('editRoundCourseSelect').value : '';
+    const customVal = $('editRoundCourseCustom') ? $('editRoundCourseCustom').value.trim() : '';
+    const courseVal = (regVal === '__CUSTOM__' || cSelVal === '__CUSTOM__') ? (customVal || a.course || '') : cSelVal;
+    a.date = dateVal;
+    a.teeTime = timeVal;
+    a.region = regVal;
+    a.course = courseVal;
+    saveActiveRound(a);
+    const st = calcRoundStats(a);
+    const bagObj = state.bags.find(b => b.id === a.bagId);
+    $('roundActiveCourse').textContent = a.course || '라운드 진행 중';
+    $('roundActiveMeta').textContent = `${a.date || ''}${a.teeTime ? ' · ' + a.teeTime : ''}${bagObj ? ' · ' + bagObj.name : ''} · ${st.played}/18H`;
+  }
   function renderActiveRoundCard(active) {
     const card = $('roundActiveCard');
     const setup = $('roundSetupCard');
@@ -8262,6 +8355,12 @@ body {
     $('roundActiveCourse').textContent = active.course || '라운드 진행 중';
     $('roundActiveScoreBadge').textContent = st.played ? `${st.totalScore} (${st.relStr})` : '0H';
     $('roundActiveMeta').textContent = `${active.date || ''}${active.teeTime ? ' · ' + active.teeTime : ''}${bagObj ? ' · ' + bagObj.name : ''} · ${st.played}/18H`;
+    const metaBox = $('roundMetaEditBox');
+    if (metaBox) {
+      metaBox.classList.toggle('hidden', !roundMetaOpen);
+      if (roundMetaOpen) populateRoundMetaEditor(active);
+    }
+    if ($('btnToggleRoundMeta')) $('btnToggleRoundMeta').textContent = roundMetaOpen ? '접기' : '정보 수정';
 
     const chips = $('roundHoleChips');
     chips.innerHTML = active.holes.map((h, i) => {
@@ -8309,6 +8408,8 @@ body {
       b.classList.toggle('active', hole.gir === b.dataset.gir);
     });
     $('btnRoundNextHole').textContent = roundHoleIdx === 17 ? '저장 (마지막 홀)' : '저장 & 다음 홀 ▶';
+    if ($('btnRoundDiscard')) $('btnRoundDiscard').textContent = active._editing ? '수정 취소' : '취소';
+    if ($('btnRoundFinish')) $('btnRoundFinish').textContent = active._editing ? '수정 저장' : '라운드 완료';
   }
   function renderRoundHistory() {
     const list = loadRounds();
@@ -8335,11 +8436,33 @@ body {
           st.totalOb ? `OB ${st.totalOb}` : ''
         ].filter(Boolean).join(' · ')}</div>
         <div style="display:flex;gap:8px;margin-top:9px">
-          <button type="button" class="btn primary" style="flex:1.4;height:36px;font-size:12px" data-share-round="${esc(r.id)}">공유 카드 만들기</button>
-          <button type="button" class="btn danger" style="flex:0.7;height:36px;font-size:12px" data-del-round="${esc(r.id)}">삭제</button>
+          <button type="button" class="btn primary" style="flex:1.5;height:36px;font-size:12px" data-share-round="${esc(r.id)}">공유 카드 만들기</button>
+          <button type="button" class="btn" style="flex:0.75;height:36px;font-size:12px" data-edit-round="${esc(r.id)}">수정</button>
+          <button type="button" class="btn danger" style="flex:0.65;height:36px;font-size:12px" data-del-round="${esc(r.id)}">삭제</button>
         </div>
       </div>`;
     }).join('');
+    el.querySelectorAll('[data-edit-round]').forEach(b => {
+      b.addEventListener('click', () => {
+        const rid = b.dataset.editRound;
+        const r = loadRounds().find(x => x.id === rid);
+        if (!r) return;
+        const curActive = loadActiveRound();
+        if (curActive && !curActive._editing && curActive.id !== rid) {
+          toast('진행 중인 라운드를 먼저 완료하거나 취소해 주세요');
+          return;
+        }
+        const copy = JSON.parse(JSON.stringify(r));
+        copy._editing = true;
+        roundHoleIdx = 0;
+        roundMetaOpen = true;
+        saveActiveRound(copy);
+        renderActiveRoundCard(copy);
+        const card = $('roundActiveCard');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        toast(`${r.course || '라운드'} 기록을 수정 모드로 열었어요`);
+      });
+    });
     el.querySelectorAll('[data-share-round]').forEach(b => {
       b.addEventListener('click', () => {
         const rid = b.dataset.shareRound;
@@ -8410,6 +8533,7 @@ body {
     const holes = Array.from({ length: 18 }, () => ({ par: 4, score: null, putts: 2, penalty: 0, ob: 0, fir: '', gir: '' }));
     const active = { id: 'r_' + Date.now(), date, teeTime, region: reg, course, bagId, holes, createdAt: new Date().toISOString() };
     roundHoleIdx = 0;
+    roundMetaOpen = false;
     saveActiveRound(active);
     renderActiveRoundCard(active);
     toast(`${course} 라운드를 시작했어요!`);
@@ -8483,10 +8607,35 @@ body {
     if (roundHoleIdx < 17) roundHoleIdx++;
     renderActiveRoundCard(a);
   });
+  if ($('btnToggleRoundMeta')) $('btnToggleRoundMeta').addEventListener('click', () => {
+    const a = loadActiveRound();
+    if (!a) return;
+    roundMetaOpen = !roundMetaOpen;
+    const metaBox = $('roundMetaEditBox');
+    if (metaBox) metaBox.classList.toggle('hidden', !roundMetaOpen);
+    $('btnToggleRoundMeta').textContent = roundMetaOpen ? '접기' : '정보 수정';
+    if (roundMetaOpen) populateRoundMetaEditor(a);
+  });
+  if ($('editRoundDate')) $('editRoundDate').addEventListener('change', applyRoundMetaFromEditor);
+  if ($('editRoundTeeTime')) $('editRoundTeeTime').addEventListener('change', applyRoundMetaFromEditor);
+  if ($('editRoundRegion')) $('editRoundRegion').addEventListener('change', () => {
+    syncEditRoundCourseOptions();
+    applyRoundMetaFromEditor();
+  });
+  if ($('editRoundCourseSelect')) $('editRoundCourseSelect').addEventListener('change', () => {
+    const cf = $('editRoundCourseCustomField');
+    if (cf) cf.classList.toggle('hidden', $('editRoundCourseSelect').value !== '__CUSTOM__');
+    applyRoundMetaFromEditor();
+  });
+  if ($('editRoundCourseCustom')) $('editRoundCourseCustom').addEventListener('input', applyRoundMetaFromEditor);
+
   if ($('btnRoundDiscard')) $('btnRoundDiscard').addEventListener('click', () => {
+    const a = loadActiveRound();
+    const wasEditing = !!(a && a._editing);
+    roundMetaOpen = false;
     saveActiveRound(null);
     renderActiveRoundCard(null);
-    toast('진행 중 라운드를 취소했어요');
+    toast(wasEditing ? '라운드 수정을 취소했어요' : '진행 중 라운드를 취소했어요');
   });
   if ($('btnRoundFinish')) $('btnRoundFinish').addEventListener('click', () => {
     const a = loadActiveRound();
@@ -8494,11 +8643,27 @@ body {
     const st = calcRoundStats(a);
     if (!st.played) { toast('최소 1개 홀 이상 입력해 주세요'); return; }
     const list = loadRounds();
-    list.unshift({ ...a, finishedAt: new Date().toISOString() });
-    saveRounds(list);
-    saveActiveRound(null);
-    renderRoundView();
-    toast(`${a.course} (${st.totalScore}타) 기록 저장 완료!`);
+    const { _editing, ...clean } = a;
+    if (_editing) {
+      const idx = list.findIndex(x => x.id === clean.id);
+      if (idx >= 0) {
+        list[idx] = { ...clean, updatedAt: new Date().toISOString() };
+      } else {
+        list.unshift({ ...clean, finishedAt: clean.finishedAt || new Date().toISOString() });
+      }
+      saveRounds(list);
+      roundMetaOpen = false;
+      saveActiveRound(null);
+      renderRoundView();
+      toast(`${clean.course} (${st.totalScore}타) 수정 저장 완료!`);
+    } else {
+      list.unshift({ ...clean, finishedAt: new Date().toISOString() });
+      saveRounds(list);
+      roundMetaOpen = false;
+      saveActiveRound(null);
+      renderRoundView();
+      toast(`${clean.course} (${st.totalScore}타) 기록 저장 완료!`);
+    }
   });
   // ====== END ROUND TRACKING MODULE ======
 
